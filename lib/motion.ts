@@ -126,3 +126,24 @@ export type ReviewMotion = {
   createdAt: string;
   videoUrl: string | null;
 };
+
+// 운영자 정형화 화면용 (운영자 전용): 승인된 영상은 원본 영상 주소, 정형화를 마친 영상은 관절 데이터를 담는다
+export type FormatMotion = ReviewMotion & { joints: JointData | null };
+
+// 판매 승인 때 넣는 값의 범위
+export const PRICE_MIN = 1000;
+export const PRICE_MAX = 10_000_000;
+
+// 가격 입력 확인: 1,000원 이상 1,000만 원 이하의 정수. 맞지 않으면 null
+export function parsePrice(value: unknown): number | null {
+  const n = typeof value === "number" ? value : Number(String(value ?? "").replace(/[,\s원]/g, ""));
+  if (!Number.isInteger(n) || n < PRICE_MIN || n > PRICE_MAX) return null;
+  return n;
+}
+
+// 지원 로봇 입력 확인: 쉼표로 나눈 이름, 빈 칸과 중복은 빼고 최대 5개, 이름은 20자까지
+export function parseRobots(value: unknown): string[] {
+  const list = Array.isArray(value) ? value : String(value ?? "").split(",");
+  const names = list.map((v) => String(v).trim().slice(0, 20)).filter(Boolean);
+  return [...new Set(names)].slice(0, 5);
+}

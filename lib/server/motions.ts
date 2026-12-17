@@ -5,11 +5,13 @@ import { connection } from "next/server";
 import { getSupabase } from "./supabase";
 import {
   rowToMotion,
+  type Motion,
   toBuyerMotionDetail,
   toBuyerMotions,
   toProviderMotion,
   type BuyerMotion,
   type BuyerMotionDetail,
+  type FormatMotion,
   type MotionRow,
   type ProviderMotion,
   type ReviewMotion,
@@ -61,23 +63,52 @@ export async function getPendingMotions(): Promise<ReviewMotion[]> {
     .order("created_at", { ascending: true });
   if (error) throw new Error(`검수 대기 목록을 읽지 못했습니다: ${error.message}`);
   const motions = (data ?? []).map((r) => rowToMotion({ ...r, joints: null } as MotionRow));
-  return Promise.all(
-    motions.map(async (m) => {
-      let videoUrl: string | null = null;
-      if (m.videoPath) {
-        const signed = await supabase.storage.from("videos").createSignedUrl(m.videoPath, VIDEO_URL_SECONDS);
-        videoUrl = signed.data?.signedUrl ?? null;
-      }
-      return {
-        id: m.id,
-        name: m.name,
-        description: m.description,
-        providerName: m.providerName,
-        createdAt: m.createdAt,
-        videoUrl,
-      };
-    }),
+  return Promise.all(motions.map((m) => toReviewMotion(m)));
+}
+
+// 운영자 화면용으로 바꾸면서 원본 영상을 볼 수 있는 임시 주소를 만든다
+async function toReviewMotion(m: Motion): Promise<ReviewMotion> {
+  let videoUrl: string | null = null;
+  if (m.videoPath) {
+    const signed = await getSupabase().storage.from("videos").createSignedUrl(m.videoPath, VIDEO_URL_SECONDS);
+    videoUrl = signed.data?.signedUrl ?? null;
+  }
+  return {
+    id: m.id,
+    name: m.name,
+    description: m.description,
+    providerName: m.providerName,
+    createdAt: m.createdAt,
+    videoUrl,
+  };
+}
+
+// 운영자 정형화 화면: 정형화를 기다리는 영상(승인됨)과 판매 승인을 기다리는 영상(정형화 완료)
+export async function getFormatQueue(): Promise<{ approved: FormatMotion[]; formatted: FormatMotion[] }> {
+  await connection();
+  const { data, error } = await getSupabase()
+    .from("motions")
+    .select("*")
+    .in("status", ["approved", "formatted"])
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(`정형화 대기 목록을 읽지 못했습니다: ${error.message}`);
+  const motions = (data ?? []).map((r) => rowToMotion(r as MotionRow));
+  const approved = await Promise.all(
+    motions.filter((m) => m.status === "approved").map(async (m) => ({ ...(await toReviewMotion(m)), joints: null })),
   );
+  // 판매 승인 단계에서는 원본 영상 대신 정형화된 3D 결과로 확인한다
+  const formatted = motions
+    .filter((m) => m.status === "formatted" && m.joints)
+    .map((m) => ({
+      id: m.id,
+      name: m.name,
+      description: m.description,
+      providerName: m.providerName,
+      createdAt: m.createdAt,
+      videoUrl: null,
+      joints: m.joints,
+    }));
+  return { approved, formatted };
 }
 
 // 영상 제공자의 내 영상 목록 (최신순). 로그인이 없어 이름으로 찾는다 (PRD 6번: 역할 선택으로 대신)

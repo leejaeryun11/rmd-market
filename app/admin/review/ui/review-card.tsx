@@ -27,7 +27,7 @@ export default function ReviewCard({ motion }: { motion: ReviewMotion }) {
         <video src={motion.videoUrl} controls preload="metadata" className="aspect-video w-full rounded-lg bg-black" />
       ) : (
         <div className="flex aspect-video items-center justify-center rounded-lg bg-zinc-100 text-sm text-zinc-500 dark:bg-zinc-900">
-          영상을 불러오지 못했어요
+          원본 영상이 없어요 (올린 지 30일이 지나 지워졌을 수 있어요)
         </div>
       )}
 

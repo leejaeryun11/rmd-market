@@ -60,7 +60,9 @@ export default function SkeletonViewer({ joints }: { joints: JointData }) {
     const start = performance.now();
     let raf = 0;
     function tick(now: number) {
-      const frameIndex = Math.floor(((now - start) / 1000) * joints.fps) % joints.frames.length;
+      // 첫 장면 시각(now)이 start보다 아주 조금 이를 수 있어 음수가 되지 않게 막는다
+      const elapsed = Math.max(0, now - start);
+      const frameIndex = Math.floor((elapsed / 1000) * joints.fps) % joints.frames.length;
       showFrame(frameIndex);
       controls.update();
       renderer.render(scene, camera);
@@ -87,5 +89,13 @@ export default function SkeletonViewer({ joints }: { joints: JointData }) {
     };
   }, [joints]);
 
-  return <div ref={boxRef} className="aspect-square w-full overflow-hidden rounded-xl" />;
+  return (
+    <div className="relative">
+      <div ref={boxRef} className="aspect-square w-full cursor-grab overflow-hidden rounded-xl active:cursor-grabbing" />
+      {/* 돌려 볼 수 있다는 것을 알려 주는 안내 (그림 위에 겹쳐 표시하고, 마우스 조작은 막지 않는다) */}
+      <p className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-black/60 px-3 py-1 text-xs text-white">
+        가상 형상 미리보기 · 끌어서 돌리기 · 휠로 확대
+      </p>
+    </div>
+  );
 }

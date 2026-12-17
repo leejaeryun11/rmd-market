@@ -1,18 +1,25 @@
-// 서버에서 지금 요청한 사람이 고른 역할을 확인한다 (역할 쿠키, lib/roles.ts의 ROLE_COOKIE)
-// 로그인이 없는 실습이라 누구나 운영자 역할을 고를 수 있다(PRD 6번). 이 확인은 다른 역할로 들어온 사람에게
-// 운영자 데이터(원본 영상 주소 등)가 내려가거나, 화면 밖에서 운영자 기능을 부르는 것을 막기 위한 것이다.
+// 서버에서 지금 요청한 사람이 운영자인지 확인한다 (보안 점검 C6).
+// 첫 화면에서 운영자를 고르는 것만으로는 인정하지 않는다. 운영자 비밀번호(.env의 ADMIN_PASSWORD)를 맞게 넣었을 때
+// 서버가 서명해 준 운영자 표(httpOnly 쿠키)가 있어야만 운영자 데이터를 내보내고 운영자 기능을 실행한다.
 
 import "server-only";
 import { cookies } from "next/headers";
-import { isRole, ROLE_COOKIE, type Role } from "@/lib/roles";
+import { connection } from "next/server";
+import { isUsablePassword, verifyAdminToken } from "@/lib/admin-token";
 
-export async function getRequestRole(): Promise<Role | null> {
-  const value = (await cookies()).get(ROLE_COOKIE)?.value;
-  return isRole(value) ? value : null;
+export const ADMIN_SESSION_COOKIE = "rmd-admin-session";
+
+export function getAdminPassword(): string | null {
+  const password = process.env.ADMIN_PASSWORD;
+  return isUsablePassword(password) ? password : null;
 }
 
 export async function isAdminRequest(): Promise<boolean> {
-  return (await getRequestRole()) === "admin";
+  const password = getAdminPassword();
+  if (!password) return false; // 비밀번호가 설정되지 않았으면 아무도 운영자로 인정하지 않는다
+  await connection(); // 만료 시각을 지금 시각과 비교하므로, 미리 만들어 두지 않고 요청 때마다 확인한다
+  const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
+  return verifyAdminToken(token, password);
 }
 
-export const ADMIN_ONLY_MESSAGE = "운영자 역할로 들어와야 할 수 있어요. 첫 화면에서 운영자를 골라 주세요.";
+export const ADMIN_ONLY_MESSAGE = "운영자 비밀번호를 넣고 들어와야 할 수 있어요. 화면을 새로 고쳐 비밀번호를 넣어 주세요.";

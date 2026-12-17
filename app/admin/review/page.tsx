@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import RoleGate from "@/app/ui/role-gate";
 import { isAdminRequest } from "@/lib/server/role";
+import AdminLogin from "@/app/admin/ui/admin-login";
 import { getPendingMotions } from "@/lib/server/motions";
 import ReviewCard from "./ui/review-card";
 
@@ -31,8 +32,8 @@ export default function ReviewPage() {
 }
 
 async function PendingList() {
-  // 다른 역할로 들어온 사람에게는 운영자 데이터(원본 영상 주소 등)를 내려보내지 않는다
-  if (!(await isAdminRequest())) return null;
+  // 운영자 비밀번호로 받은 운영자 표가 없으면 운영자 데이터(원본 영상 주소 등)를 내려보내지 않고 비밀번호 입력란을 보여 준다
+  if (!(await isAdminRequest())) return <AdminLogin />;
   const motions = await getPendingMotions();
   if (motions.length === 0) {
     return <p className="rounded-xl border border-dashed border-zinc-300 p-6 text-zinc-500 dark:border-zinc-700">검수할 영상이 없어요.</p>;

@@ -4,6 +4,7 @@
 import "server-only";
 import OpenAI from "openai";
 import { getBuyerMotions } from "./motions";
+import { overLimit, tooMany } from "./rate-limit";
 import { MAX_SEARCH_RESULTS, pickSearchResults } from "@/lib/search";
 import type { BuyerMotion } from "@/lib/motion";
 
@@ -39,6 +40,36 @@ const OUTPUT_SCHEMA = {
 const TIMEOUT_MS = 20_000;
 const MAX_RETRIES = 1;
 
+// 요금 폭증을 막는 장치 (보안 점검 C8b). 로그인 없이 누구나 검색할 수 있으므로:
+// - 같은 검색어는 10분 동안 저장해 둔 결과를 다시 써서 OpenAI를 부르지 않는다
+// - 한 접속 주소는 1분에 10번, 서버 전체는 1시간에 300번까지만 OpenAI를 부른다
+// OpenAI 관리 화면의 월 사용 한도(하드 리밋)도 함께 정해 두어야 한다
+const CACHE_MS = 10 * 60 * 1000;
+const CACHE_MAX = 500;
+const PER_IP_LIMIT = 10;
+const PER_IP_WINDOW_MS = 60 * 1000;
+const GLOBAL_LIMIT = 300;
+const GLOBAL_WINDOW_MS = 60 * 60 * 1000;
+const BUSY_MESSAGE = "검색 요청이 너무 많아요. 잠시 후 다시 시도해 주세요.";
+
+const cache = new Map<string, { at: number; ids: string[] }>();
+
+function cacheKey(query: string): string {
+  return query.toLowerCase().replace(/\s+/g, " ");
+}
+
+function readCache(query: string): string[] | null {
+  const hit = cache.get(cacheKey(query));
+  if (!hit || Date.now() - hit.at > CACHE_MS) return null;
+  return hit.ids;
+}
+
+function writeCache(query: string, ids: string[]) {
+  cache.delete(cacheKey(query));
+  cache.set(cacheKey(query), { at: Date.now(), ids });
+  if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
+}
+
 let client: OpenAI | null = null;
 function getClient(): OpenAI {
   client ??= new OpenAI({ timeout: TIMEOUT_MS, maxRetries: MAX_RETRIES });
@@ -54,6 +85,17 @@ export async function searchMotions(query: string): Promise<SearchOutcome> {
   if (motions.length === 0) return { ok: true, motions: [] };
 
   const catalog = motions.map((m) => ({ id: m.id, name: m.name, description: m.description }));
+  const byId = new Map(motions.map((m) => [m.id, m]));
+
+  // 저장해 둔 결과가 있으면 그대로 쓴다 (그사이 판매가 끝난 동작은 뺀다)
+  const cached = readCache(query);
+  if (cached) return { ok: true, motions: cached.flatMap((id) => byId.get(id) ?? []) };
+
+  if (await tooMany("search", PER_IP_LIMIT, PER_IP_WINDOW_MS)) return { ok: false, message: BUSY_MESSAGE };
+  if (overLimit("search:all", GLOBAL_LIMIT, GLOBAL_WINDOW_MS)) {
+    console.error("검색: 서버 전체 시간당 OpenAI 호출 한도에 닿았습니다.");
+    return { ok: false, message: BUSY_MESSAGE };
+  }
 
   try {
     const completion = await getClient().chat.completions.create({
@@ -79,8 +121,7 @@ export async function searchMotions(query: string): Promise<SearchOutcome> {
 
     const parsed = JSON.parse(choice.message.content) as { ids?: unknown };
     const ids = pickSearchResults(parsed.ids, catalog.map((m) => m.id));
-
-    const byId = new Map(motions.map((m) => [m.id, m]));
+    writeCache(query, ids);
     return { ok: true, motions: ids.map((id) => byId.get(id)!) };
   } catch (error) {
     if (error instanceof OpenAI.AuthenticationError) {

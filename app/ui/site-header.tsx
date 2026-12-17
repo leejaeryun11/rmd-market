@@ -6,12 +6,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ROLE_INFO } from "@/lib/roles";
 import { clearUser, useCurrentUser } from "@/lib/current-user";
+import { adminLogout } from "@/app/admin/actions";
 
 export default function SiteHeader() {
   const router = useRouter();
   const { user } = useCurrentUser();
 
-  function changeRole() {
+  async function changeRole() {
+    // 운영자였다면 서버가 준 운영자 표도 지운다 (같은 브라우저를 다른 사람이 쓸 때 대비)
+    if (user?.role === "admin") await adminLogout();
     clearUser();
     router.push("/");
   }

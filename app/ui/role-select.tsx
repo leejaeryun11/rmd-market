@@ -4,7 +4,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ROLE_INFO, saveUser, type Role } from "@/lib/user";
+import { ROLE_INFO, type Role } from "@/lib/roles";
+import { saveUser } from "@/lib/current-user";
 
 const ROLES: Role[] = ["provider", "buyer", "admin"];
 

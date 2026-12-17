@@ -2,7 +2,8 @@
 
 // 역할별 첫 화면의 공통 틀: 인사말, 설명, 앞으로 생길 메뉴 목록
 
-import { ROLE_INFO, useCurrentUser, type Role } from "@/lib/user";
+import { ROLE_INFO, type Role } from "@/lib/roles";
+import { useCurrentUser } from "@/lib/current-user";
 import RoleGate from "@/app/ui/role-gate";
 
 export default function RoleHome({

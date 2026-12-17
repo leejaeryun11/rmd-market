@@ -4,7 +4,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { clearUser, ROLE_INFO, useCurrentUser } from "@/lib/user";
+import { ROLE_INFO } from "@/lib/roles";
+import { clearUser, useCurrentUser } from "@/lib/current-user";
 
 export default function SiteHeader() {
   const router = useRouter();

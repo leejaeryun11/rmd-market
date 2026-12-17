@@ -5,7 +5,8 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ROLE_INFO, useCurrentUser, type Role } from "@/lib/user";
+import { ROLE_INFO, type Role } from "@/lib/roles";
+import { useCurrentUser } from "@/lib/current-user";
 
 export default function RoleGate({ role, children }: { role: Role; children: ReactNode }) {
   const { user, ready } = useCurrentUser();

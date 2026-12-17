@@ -16,7 +16,7 @@ export default function SkeletonViewer({ joints }: { joints: JointData }) {
     if (!box) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#0f172a");
+    scene.background = new THREE.Color("#070d1f");
     const camera = new THREE.PerspectiveCamera(45, box.clientWidth / box.clientHeight, 0.1, 50);
     camera.position.set(1.8, 1.4, 2.6);
 
@@ -31,19 +31,19 @@ export default function SkeletonViewer({ joints }: { joints: JointData }) {
     controls.update();
 
     // 바닥 격자
-    scene.add(new THREE.GridHelper(4, 16, "#334155", "#1e293b"));
+    scene.add(new THREE.GridHelper(4, 16, "#155e75", "#1e293b"));
 
     // 관절(점)과 뼈(선): 장면마다 좌표만 바꿔 끼운다
     const pointGeo = new THREE.BufferGeometry();
     const pointPos = new Float32Array(JOINT_COUNT * 3);
     pointGeo.setAttribute("position", new THREE.BufferAttribute(pointPos, 3));
-    const points = new THREE.Points(pointGeo, new THREE.PointsMaterial({ color: "#38bdf8", size: 0.05 }));
+    const points = new THREE.Points(pointGeo, new THREE.PointsMaterial({ color: "#f472b6", size: 0.06 }));
     scene.add(points);
 
     const lineGeo = new THREE.BufferGeometry();
     const linePos = new Float32Array(JOINT_CONNECTIONS.length * 2 * 3);
     lineGeo.setAttribute("position", new THREE.BufferAttribute(linePos, 3));
-    const lines = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: "#e2e8f0" }));
+    const lines = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: "#22d3ee" }));
     scene.add(lines);
 
     function showFrame(index: number) {
@@ -91,7 +91,7 @@ export default function SkeletonViewer({ joints }: { joints: JointData }) {
 
   return (
     <div className="relative">
-      <div ref={boxRef} className="aspect-square w-full cursor-grab overflow-hidden rounded-xl active:cursor-grabbing" />
+      <div ref={boxRef} className="aspect-square w-full cursor-grab overflow-hidden rounded-xl border border-cyan-400/20 shadow-[0_0_30px_rgb(34_211_238/0.15)] active:cursor-grabbing" />
       {/* 돌려 볼 수 있다는 것을 알려 주는 안내 (그림 위에 겹쳐 표시하고, 마우스 조작은 막지 않는다) */}
       <p className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-black/60 px-3 py-1 text-xs text-white">
         가상 형상 미리보기 · 끌어서 돌리기 · 휠로 확대

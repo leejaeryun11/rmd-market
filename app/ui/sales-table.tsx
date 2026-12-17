@@ -5,9 +5,9 @@ import type { SalesSummary } from "@/lib/revenue";
 
 export default function SalesTable({ summary, showProvider }: { summary: SalesSummary; showProvider: boolean }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+    <div className="glass overflow-x-auto rounded-xl">
       <table className="w-full text-sm">
-        <thead className="bg-zinc-50 text-left text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400">
+        <thead className="bg-white/5 text-left text-slate-300">
           <tr>
             <th className="px-4 py-3 font-medium">동작</th>
             {showProvider && <th className="px-4 py-3 font-medium">영상 제공자</th>}
@@ -19,7 +19,7 @@ export default function SalesTable({ summary, showProvider }: { summary: SalesSu
         </thead>
         <tbody>
           {summary.rows.map((r) => (
-            <tr key={r.motionId} className="border-t border-zinc-200 dark:border-zinc-800">
+            <tr key={r.motionId} className="border-t border-white/10">
               <td className="px-4 py-3">{r.motionName}</td>
               {showProvider && <td className="px-4 py-3">{r.providerName}</td>}
               <td className="px-4 py-3 text-right">{r.count}건</td>
@@ -29,7 +29,7 @@ export default function SalesTable({ summary, showProvider }: { summary: SalesSu
             </tr>
           ))}
         </tbody>
-        <tfoot className="border-t-2 border-zinc-300 font-semibold dark:border-zinc-700">
+        <tfoot className="border-t-2 border-white/15 font-semibold">
           <tr>
             <td className="px-4 py-3" colSpan={showProvider ? 2 : 1}>
               합계

@@ -19,18 +19,18 @@ export default function RoleGate({ role, children }: { role: Role; children: Rea
   }, [user, router]);
 
   if (!ready) {
-    return <p className="text-zinc-500">불러오는 중…</p>;
+    return <p className="text-slate-400">불러오는 중…</p>;
   }
 
   if (!user || user.role !== role) {
     return (
-      <div className="flex flex-col items-start gap-4 rounded-xl border border-zinc-200 p-6 dark:border-zinc-800">
+      <div className="glass flex flex-col items-start gap-4 rounded-xl p-6">
         <p>
           이 화면은 <strong>{ROLE_INFO[role].label}</strong> 역할로 들어와야 볼 수 있어요.
         </p>
         <Link
           href="/"
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="rounded-lg btn-neon px-4 py-2 text-sm font-medium text-white"
         >
           역할 고르러 가기
         </Link>

@@ -22,11 +22,11 @@ export default function RejectBox({ motionId, hint }: { motionId: string; hint?:
   if (!open) {
     return (
       <div className="flex flex-col gap-1">
-        {hint && <p className="text-xs text-zinc-500">{hint}</p>}
+        {hint && <p className="text-xs text-slate-400">{hint}</p>}
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="self-start rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-950"
+          className="self-start rounded-lg border border-rose-400/40 px-4 py-2 text-sm font-medium text-rose-300 hover:bg-rose-500/10"
         >
           반려
         </button>
@@ -45,7 +45,7 @@ export default function RejectBox({ motionId, hint }: { motionId: string; hint?:
           disabled={pending}
           onChange={(e) => setReason(e.target.value)}
           placeholder="예: 원본 영상이 30일이 지나 지워졌어요. 다시 올려 주세요."
-          className="rounded-lg border border-zinc-300 px-3 py-2 font-normal dark:border-zinc-700 dark:bg-zinc-900"
+          className="rounded-lg input-glass px-3 py-2 outline-none font-normal"
         />
       </label>
       <div className="flex gap-2">
@@ -53,7 +53,7 @@ export default function RejectBox({ motionId, hint }: { motionId: string; hint?:
           type="button"
           disabled={pending || !reason.trim()}
           onClick={submit}
-          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:bg-zinc-300 dark:disabled:bg-zinc-700"
+          className="rounded-lg bg-rose-500/80 px-4 py-2 text-sm font-medium text-white hover:bg-rose-500 disabled:opacity-50"
         >
           {pending ? "처리 중…" : "반려하기"}
         </button>
@@ -61,13 +61,13 @@ export default function RejectBox({ motionId, hint }: { motionId: string; hint?:
           type="button"
           disabled={pending}
           onClick={() => setOpen(false)}
-          className="rounded-lg border border-zinc-300 px-4 py-2 text-sm dark:border-zinc-700"
+          className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10"
         >
           취소
         </button>
       </div>
       {message && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-rose-300">
           {message}
         </p>
       )}

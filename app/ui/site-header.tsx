@@ -20,21 +20,21 @@ export default function SiteHeader() {
   }
 
   return (
-    <header className="border-b border-zinc-200 dark:border-zinc-800">
+    <header className="sticky top-0 z-20 border-b border-white/10 bg-slate-950/40 backdrop-blur-xl">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-4">
-        <Link href={user ? ROLE_INFO[user.role].path : "/"} className="text-lg font-bold">
-          R.M.D Market
+        <Link href={user ? ROLE_INFO[user.role].path : "/"} className="text-lg font-bold tracking-[0.15em] text-neon">
+          R.M.D MARKET
         </Link>
         {user && (
           <div className="flex items-center gap-3 text-sm">
-            <span className="rounded-full bg-blue-50 px-3 py-1 font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+            <span className="rounded-full border border-cyan-400/40 bg-cyan-400/10 px-3 py-1 font-medium text-cyan-200 shadow-[0_0_12px_rgb(34_211_238/0.35)]">
               {ROLE_INFO[user.role].label}
             </span>
             <span>{user.name}</span>
             <button
               type="button"
               onClick={changeRole}
-              className="rounded-lg border border-zinc-300 px-3 py-1 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+              className="rounded-lg border border-white/15 px-3 py-1 hover:bg-white/10"
             >
               역할 바꾸기
             </button>

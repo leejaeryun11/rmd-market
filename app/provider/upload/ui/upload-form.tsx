@@ -117,15 +117,15 @@ export default function UploadForm() {
 
   if (phase.kind === "done") {
     return (
-      <section className="flex flex-col items-start gap-3 rounded-xl border border-green-300 bg-green-50 p-6 dark:border-green-800 dark:bg-green-950">
-        <p className="text-lg font-bold text-green-700 dark:text-green-300">통과 · 올리기 완료</p>
-        <p className="text-sm text-zinc-700 dark:text-zinc-300">
+      <section className="flex flex-col items-start gap-3 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-6">
+        <p className="text-lg font-bold text-emerald-300">통과 · 올리기 완료</p>
+        <p className="text-sm text-slate-200">
           &ldquo;{name}&rdquo; 영상이 촬영 기준 검사를 통과해 보관함에 올라갔어요. 운영자가 검수한 뒤 판매 등록해요.
         </p>
         <button
           type="button"
           onClick={reset}
-          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          className="rounded-lg btn-neon px-4 py-2 text-sm font-medium text-white"
         >
           다른 영상 올리기
         </button>
@@ -142,10 +142,10 @@ export default function UploadForm() {
           accept=".mp4,.mov,video/mp4,video/quicktime"
           disabled={busy}
           onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
-          className="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-zinc-100 file:px-4 file:py-2 file:text-sm file:font-medium hover:file:bg-zinc-200 dark:file:bg-zinc-800"
+          className="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:text-slate-100 file:px-4 file:py-2 file:text-sm file:font-medium hover:file:bg-white/20"
         />
         {fileReasons.length > 0 && (
-          <ul className="flex flex-col gap-1 text-sm text-red-600" role="alert">
+          <ul className="flex flex-col gap-1 text-sm text-rose-300" role="alert">
             {fileReasons.map((r) => (
               <li key={r}>• {r}</li>
             ))}
@@ -162,7 +162,7 @@ export default function UploadForm() {
           disabled={busy}
           onChange={(e) => setName(e.target.value)}
           placeholder="예: 컵 집기"
-          className="rounded-lg border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+          className="rounded-lg input-glass px-3 py-2 outline-none"
         />
       </label>
 
@@ -176,14 +176,14 @@ export default function UploadForm() {
           disabled={busy}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="예: 탁자 위의 컵을 오른손으로 집어 들어 올리는 동작"
-          className="rounded-lg border border-zinc-300 px-3 py-2 dark:border-zinc-700 dark:bg-zinc-900"
+          className="rounded-lg input-glass px-3 py-2 outline-none"
         />
       </label>
 
       <button
         type="submit"
         disabled={!file || fileReasons.length > 0 || busy}
-        className="self-start rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-zinc-300 dark:disabled:bg-zinc-700"
+        className="self-start rounded-lg btn-neon px-5 py-2.5 font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
       >
         검사하고 올리기
       </button>
@@ -197,11 +197,11 @@ function ProgressBar({ label, progress }: { label: string; progress: number }) {
   const pct = Math.round(progress * 100);
   return (
     <div className="flex flex-col gap-2" aria-live="polite">
-      <span className="text-sm text-zinc-600 dark:text-zinc-400">
+      <span className="text-sm text-slate-300">
         {label} {pct}%
       </span>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
-        <div className="h-full bg-blue-600 transition-all" style={{ width: `${pct}%` }} />
+      <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+        <div className="h-full btn-neon transition-all" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -220,25 +220,25 @@ function Status({ phase }: { phase: Phase }) {
       return <ProgressBar label="통과! 보관함에 올리는 중…" progress={phase.progress} />;
     case "failed":
       return (
-        <section role="alert" className="flex flex-col gap-2 rounded-xl border border-red-300 bg-red-50 p-5 dark:border-red-800 dark:bg-red-950">
-          <p className="text-lg font-bold text-red-700 dark:text-red-300">통과 못 함</p>
-          <ul className="flex flex-col gap-1 text-sm text-red-800 dark:text-red-200">
+        <section role="alert" className="flex flex-col gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 p-5">
+          <p className="text-lg font-bold text-rose-300">통과 못 함</p>
+          <ul className="flex flex-col gap-1 text-sm text-rose-200">
             {phase.reasons.map((r) => (
               <li key={r}>• {r}</li>
             ))}
           </ul>
-          <p className="text-xs text-zinc-500">기준에 맞게 다시 찍어 올려 주세요. 영상은 보관함에 올라가지 않았어요.</p>
+          <p className="text-xs text-slate-400">기준에 맞게 다시 찍어 올려 주세요. 영상은 보관함에 올라가지 않았어요.</p>
         </section>
       );
     case "retry":
       return (
-        <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-5 font-medium text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+        <p role="alert" className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-5 font-medium text-amber-200">
           AI 검사 도구를 불러오지 못했어요. {RETRY_MESSAGE}. 영상은 받지 않았어요.
         </p>
       );
     case "error":
       return (
-        <p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-5 text-red-700 dark:border-red-800 dark:bg-red-950 dark:text-red-300">
+        <p role="alert" className="rounded-xl border border-rose-400/40 bg-rose-500/10 p-5 text-rose-300">
           {phase.message}
         </p>
       );

@@ -51,19 +51,19 @@ export default function FormatCard({ motion }: { motion: FormatMotion }) {
   const running = phase.kind === "running";
 
   return (
-    <article className="grid gap-5 rounded-xl border border-zinc-200 p-5 md:grid-cols-2 dark:border-zinc-800">
+    <article className="glass grid gap-5 rounded-xl p-5 md:grid-cols-2">
       <div className="flex flex-col gap-3">
         {motion.videoUrl ? (
           <video src={motion.videoUrl} controls preload="metadata" className="aspect-video w-full rounded-lg bg-black" />
         ) : (
-          <div className="flex aspect-video items-center justify-center rounded-lg bg-zinc-100 text-sm text-zinc-500 dark:bg-zinc-900">
+          <div className="flex aspect-video items-center justify-center rounded-lg bg-white/5 text-sm text-slate-400">
             원본 영상이 없어요 (올린 지 30일이 지나 지워졌을 수 있어요)
           </div>
         )}
         <div className="flex flex-col gap-1">
           <h3 className="text-lg font-semibold">{motion.name}</h3>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">{motion.description}</p>
-          <p className="text-xs text-zinc-500">
+          <p className="text-sm text-slate-300">{motion.description}</p>
+          <p className="text-xs text-slate-400">
             올린 사람 {motion.providerName} · {formatDate(motion.createdAt)}
           </p>
         </div>
@@ -73,7 +73,7 @@ export default function FormatCard({ motion }: { motion: FormatMotion }) {
         {phase.kind === "done" ? (
           <>
             <SkeletonViewer joints={phase.result.joints} />
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="text-sm text-slate-300">
               {phase.result.joints.frames.length}장면 · 초당 {phase.result.joints.fps}장면 · 사람을 찾은 장면{" "}
               {Math.round(phase.result.foundRatio * 100)}%
             </p>
@@ -82,7 +82,7 @@ export default function FormatCard({ motion }: { motion: FormatMotion }) {
                 type="button"
                 disabled={saving}
                 onClick={() => save(phase.result)}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-zinc-300"
+                className="rounded-lg btn-neon px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
               >
                 {saving ? "저장 중…" : "이 결과로 저장"}
               </button>
@@ -90,7 +90,7 @@ export default function FormatCard({ motion }: { motion: FormatMotion }) {
                 type="button"
                 disabled={saving}
                 onClick={run}
-                className="rounded-lg border border-zinc-300 px-4 py-2 text-sm dark:border-zinc-700"
+                className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10"
               >
                 다시 실행
               </button>
@@ -98,41 +98,41 @@ export default function FormatCard({ motion }: { motion: FormatMotion }) {
           </>
         ) : (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="text-sm text-slate-300">
               영상에서 장면마다 33개 관절 좌표를 뽑아 표준 데이터로 만들어요. 영상 길이에 따라 1분쯤 걸릴 수 있어요.
             </p>
             <button
               type="button"
               disabled={running || !motion.videoUrl}
               onClick={run}
-              className="self-start rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-zinc-300"
+              className="self-start rounded-lg btn-neon px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
             >
               정형화 실행
             </button>
             {running && (
               <div className="flex flex-col gap-2" aria-live="polite">
-                <span className="text-sm text-zinc-600 dark:text-zinc-400">
+                <span className="text-sm text-slate-300">
                   {phase.progress === 0 ? "AI 정형화 준비 중…" : "관절 좌표를 뽑는 중…"} {Math.round(phase.progress * 100)}%
                 </span>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
-                  <div className="h-full bg-blue-600" style={{ width: `${Math.round(phase.progress * 100)}%` }} />
+                <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full btn-neon" style={{ width: `${Math.round(phase.progress * 100)}%` }} />
                 </div>
               </div>
             )}
           </div>
         )}
         {phase.kind === "error" && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-rose-300">
             {phase.message}
           </p>
         )}
         {saveError && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-rose-300">
             {saveError}
           </p>
         )}
         {!running && !saving && (
-          <div className="mt-auto border-t border-zinc-200 pt-3 dark:border-zinc-800">
+          <div className="mt-auto border-t border-white/10 pt-3">
             <RejectBox
               motionId={motion.id}
               hint={

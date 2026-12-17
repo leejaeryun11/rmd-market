@@ -14,17 +14,17 @@ export default function FormatPage() {
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-10">
       <RoleGate role="admin">
         <section className="flex flex-col gap-2">
-          <Link href="/admin" className="text-sm text-zinc-500 hover:underline">
+          <Link href="/admin" className="text-sm text-slate-400 hover:underline">
             ← 운영자 화면
           </Link>
-          <p className="text-sm font-semibold text-blue-600">정형화와 판매 등록</p>
-          <h1 className="text-2xl font-bold">승인한 영상을 로봇 학습용 데이터로 만들어요</h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="eyebrow">정형화와 판매 등록</p>
+          <h1 className="text-2xl font-bold text-neon sm:text-3xl">승인한 영상을 로봇 학습용 데이터로 만들어요</h1>
+          <p className="text-sm text-slate-300">
             정형화는 내 브라우저 안에서 MediaPipe로 해요. 결과를 3D로 확인하고 가격을 넣어 승인해야 판매 목록에 올라가요.
           </p>
         </section>
 
-        <Suspense fallback={<p className="text-zinc-500">목록을 불러오는 중…</p>}>
+        <Suspense fallback={<p className="text-slate-400">목록을 불러오는 중…</p>}>
           <Queue />
         </Suspense>
       </RoleGate>
@@ -59,5 +59,5 @@ async function Queue() {
 }
 
 function Empty({ text }: { text: string }) {
-  return <p className="rounded-xl border border-dashed border-zinc-300 p-6 text-zinc-500 dark:border-zinc-700">{text}</p>;
+  return <p className="rounded-xl border border-dashed border-white/15 p-6 text-slate-400">{text}</p>;
 }

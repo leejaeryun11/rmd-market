@@ -24,12 +24,12 @@ export default function MyRevenue() {
     };
   }, [name]);
 
-  if (!loaded || loaded.name !== name) return <p className="text-zinc-500">수익 내역을 불러오는 중…</p>;
+  if (!loaded || loaded.name !== name) return <p className="text-slate-400">수익 내역을 불러오는 중…</p>;
   const { summary } = loaded;
-  if (!summary) return <p className="text-red-600">수익 내역을 불러오지 못했어요. 잠시 후 다시 들어와 주세요.</p>;
+  if (!summary) return <p className="text-rose-300">수익 내역을 불러오지 못했어요. 잠시 후 다시 들어와 주세요.</p>;
   if (summary.count === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-zinc-300 p-6 text-zinc-500 dark:border-zinc-700">
+      <p className="rounded-xl border border-dashed border-white/15 p-6 text-slate-400">
         아직 판매된 동작이 없어요. 내 동작이 판매되면 여기에 수익이 보여요.
       </p>
     );
@@ -38,13 +38,13 @@ export default function MyRevenue() {
   return (
     <>
       <section className="grid gap-4 sm:grid-cols-2">
-        <div className="flex flex-col gap-1 rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
-          <span className="text-sm text-zinc-500">총 판매 금액 ({summary.count}건)</span>
+        <div className="glass neon-top accent-blue flex flex-col gap-1 rounded-xl p-5">
+          <span className="text-sm text-slate-400">총 판매 금액 ({summary.count}건)</span>
           <span className="text-xl font-semibold">{formatWon(summary.total)}</span>
         </div>
-        <div className="flex flex-col gap-1 rounded-xl border border-green-300 bg-green-50 p-5 dark:border-green-800 dark:bg-green-950">
-          <span className="text-sm text-green-700 dark:text-green-300">내 수익 (70%)</span>
-          <span className="text-2xl font-bold text-green-700 dark:text-green-300">{formatWon(summary.provider)}</span>
+        <div className="glass neon-top accent-violet flex flex-col gap-1 rounded-xl p-5">
+          <span className="text-sm text-violet-300">내 수익 (70%)</span>
+          <span className="text-2xl font-bold text-violet-300 drop-shadow-[0_0_10px_rgb(168_85_247/0.5)]">{formatWon(summary.provider)}</span>
         </div>
       </section>
       <SalesTable summary={summary} showProvider={false} />

@@ -8,6 +8,8 @@ import { ROLE_INFO, type Role } from "@/lib/roles";
 import { saveUser } from "@/lib/current-user";
 
 const ROLES: Role[] = ["provider", "buyer", "admin"];
+// 역할마다 다른 네온 색 (참고 화면처럼 카드마다 색을 달리한다)
+const ROLE_ACCENT: Record<Role, string> = { provider: "accent-violet", buyer: "accent-cyan", admin: "accent-green" };
 
 export default function RoleSelect() {
   const router = useRouter();
@@ -36,9 +38,9 @@ export default function RoleSelect() {
           }}
           placeholder="예: 홍길동"
           maxLength={30}
-          className="rounded-lg border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 outline-none focus:border-blue-600"
+          className="rounded-lg input-glass px-4 py-3 text-base outline-none"
         />
-        {error && <span className="text-sm text-red-600">{error}</span>}
+        {error && <span className="text-sm text-rose-300">{error}</span>}
       </label>
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -47,10 +49,11 @@ export default function RoleSelect() {
             key={role}
             type="button"
             onClick={() => choose(role)}
-            className="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-white p-5 text-left text-zinc-900 transition hover:border-blue-600 hover:shadow-md"
+            className={`glass neon-top neon-hover ${ROLE_ACCENT[role]} flex flex-col gap-2 rounded-xl p-5 text-left text-slate-50`}
           >
+            <span className="eyebrow">{role}</span>
             <span className="text-lg font-semibold">{ROLE_INFO[role].label}</span>
-            <span className="text-sm text-zinc-600">{ROLE_INFO[role].description}</span>
+            <span className="text-sm text-slate-300">{ROLE_INFO[role].description}</span>
           </button>
         ))}
       </div>

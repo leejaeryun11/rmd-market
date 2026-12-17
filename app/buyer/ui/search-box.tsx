@@ -11,11 +11,11 @@ export default function SearchBox({ defaultQuery }: { defaultQuery: string }) {
         maxLength={100}
         placeholder='예: "컵 집기", "pick cup", "걷기"'
         aria-label="동작 검색어"
-        className="flex-1 rounded-lg border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 outline-none focus:border-blue-600"
+        className="flex-1 rounded-lg input-glass px-4 py-3 text-base outline-none"
       />
       <button
         type="submit"
-        className="rounded-lg bg-blue-600 px-5 py-3 font-medium text-white hover:bg-blue-700"
+        className="rounded-lg btn-neon px-5 py-3 font-medium text-white"
       >
         검색
       </button>

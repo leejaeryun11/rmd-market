@@ -6,7 +6,7 @@ import MotionCard from "./motion-card";
 export default async function MotionList() {
   const motions = await getBuyerMotions();
   if (motions.length === 0) {
-    return <p className="text-zinc-500">아직 판매 중인 동작이 없어요.</p>;
+    return <p className="text-slate-400">아직 판매 중인 동작이 없어요.</p>;
   }
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -31,19 +31,19 @@ export default function BuyButton({ motionId, motionName }: { motionId: string; 
         type="button"
         onClick={buy}
         disabled={state === "loading"}
-        className="rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+        className="rounded-lg btn-neon px-5 py-3 font-semibold text-white disabled:opacity-60"
       >
         {state === "loading" ? "처리 중…" : state === "done" ? "다시 내려받기" : "구매하기"}
       </button>
       {state === "done" && (
-        <p role="status" className="font-semibold text-green-700 dark:text-green-400">
+        <p role="status" className="font-semibold text-emerald-300">
           구매 완료! 동작 데이터 파일({motionName}.json)을 내려받았어요.
         </p>
       )}
       {state === "error" && (
-        <p role="alert" className="text-red-600">구매하지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+        <p role="alert" className="text-rose-300">구매하지 못했어요. 잠시 후 다시 시도해 주세요.</p>
       )}
-      <p className="text-xs text-zinc-500">실습용이라 실제 결제는 되지 않아요.</p>
+      <p className="text-xs text-slate-400">실습용이라 실제 결제는 되지 않아요.</p>
     </div>
   );
 }

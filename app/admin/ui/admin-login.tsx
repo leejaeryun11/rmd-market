@@ -22,10 +22,10 @@ export default function AdminLogin() {
   return (
     <form
       onSubmit={submit}
-      className="flex max-w-md flex-col gap-3 rounded-xl border border-zinc-200 p-6 dark:border-zinc-800"
+      className="glass flex max-w-md flex-col gap-3 rounded-xl p-6"
     >
       <p className="font-semibold">운영자 비밀번호를 넣어 주세요</p>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <p className="text-sm text-slate-300">
         원본 영상과 판매 정보를 지키기 위해, 비밀번호를 아는 운영자만 이 화면을 쓸 수 있어요.
       </p>
       <input
@@ -34,17 +34,17 @@ export default function AdminLogin() {
         onChange={(e) => setPassword(e.target.value)}
         autoComplete="current-password"
         aria-label="운영자 비밀번호"
-        className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-zinc-900 outline-none focus:border-blue-600"
+        className="rounded-lg input-glass px-4 py-2 outline-none"
       />
       <button
         type="submit"
         disabled={pending || password === ""}
-        className="self-start rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+        className="self-start rounded-lg btn-neon px-4 py-2 font-medium text-white disabled:opacity-60"
       >
         {pending ? "확인 중…" : "들어가기"}
       </button>
       {message && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-rose-300">
           {message}
         </p>
       )}

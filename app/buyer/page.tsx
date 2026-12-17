@@ -12,11 +12,11 @@ export default function BuyerPage({ searchParams }: PageProps<"/buyer">) {
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-10">
       <RoleGate role="buyer">
         <section className="flex flex-col gap-2">
-          <p className="text-sm font-semibold text-blue-600">구매자 화면</p>
-          <h1 className="text-2xl font-bold">로봇에 가르칠 동작을 찾아보세요</h1>
+          <p className="eyebrow">구매자 화면</p>
+          <h1 className="text-2xl font-bold text-neon sm:text-3xl">로봇에 가르칠 동작을 찾아보세요</h1>
         </section>
 
-        <Suspense fallback={<p className="text-zinc-500">불러오는 중…</p>}>
+        <Suspense fallback={<p className="text-slate-400">불러오는 중…</p>}>
           <BuyerBody searchParams={searchParams} />
         </Suspense>
       </RoleGate>
@@ -33,13 +33,13 @@ async function BuyerBody({ searchParams }: { searchParams: PageProps<"/buyer">["
       {/* key: 추천 검색어·전체 목록 링크로 주소만 바뀌어도 검색창 글자를 새 검색어로 맞춘다 */}
       <SearchBox key={`검색창:${query ?? ""}`} defaultQuery={query ?? ""} />
       {query ? (
-        <Suspense key={query} fallback={<p className="text-zinc-500">&ldquo;{query}&rdquo; 검색 중…</p>}>
+        <Suspense key={query} fallback={<p className="text-slate-400">&ldquo;{query}&rdquo; 검색 중…</p>}>
           <SearchResults query={query} />
         </Suspense>
       ) : (
         <section className="flex flex-col gap-4">
           <h2 className="text-lg font-semibold">판매 중인 동작</h2>
-          <Suspense fallback={<p className="text-zinc-500">동작 목록을 불러오는 중…</p>}>
+          <Suspense fallback={<p className="text-slate-400">동작 목록을 불러오는 중…</p>}>
             <MotionList />
           </Suspense>
         </section>

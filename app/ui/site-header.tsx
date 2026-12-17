@@ -1,0 +1,42 @@
+"use client";
+
+// 모든 화면 맨 위의 머리글: 서비스 이름, 지금 고른 역할과 이름, 역할 바꾸기 버튼
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { clearUser, ROLE_INFO, useCurrentUser } from "@/lib/user";
+
+export default function SiteHeader() {
+  const router = useRouter();
+  const { user } = useCurrentUser();
+
+  function changeRole() {
+    clearUser();
+    router.push("/");
+  }
+
+  return (
+    <header className="border-b border-zinc-200 dark:border-zinc-800">
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-4">
+        <Link href={user ? ROLE_INFO[user.role].path : "/"} className="text-lg font-bold">
+          R.M.D Market
+        </Link>
+        {user && (
+          <div className="flex items-center gap-3 text-sm">
+            <span className="rounded-full bg-blue-50 px-3 py-1 font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+              {ROLE_INFO[user.role].label}
+            </span>
+            <span>{user.name}</span>
+            <button
+              type="button"
+              onClick={changeRole}
+              className="rounded-lg border border-zinc-300 px-3 py-1 hover:bg-zinc-100 dark:border-zinc-700 dark:hover:bg-zinc-800"
+            >
+              역할 바꾸기
+            </button>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}

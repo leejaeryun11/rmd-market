@@ -25,7 +25,7 @@ export default function LoginForm() {
       setMessage(result.message);
       return;
     }
-    saveUser({ role: result.role, name: id.trim() });
+    saveUser({ role: result.role, name: result.displayName });
     router.push(ROLE_INFO[result.role].path);
   }
 

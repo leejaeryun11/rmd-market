@@ -57,6 +57,7 @@ npm run dev
 | `OPENAI_API_KEY` | 검색과 AI 도우미(챗봇)에 쓰는 OpenAI API 키 |
 | `ADMIN_LOGIN_ID`, `ADMIN_LOGIN_PASSWORD` | 운영자 로그인 아이디·비밀번호 |
 | `BUYER_LOGIN_ID`, `BUYER_LOGIN_PASSWORD` | 구매자(고객사) 로그인 아이디·비밀번호 |
+| `ACCOUNT_DISPLAY_NAME` | 로그인한 운영자·구매자를 화면 위쪽에 부를 이름 (없으면 아이디) |
 | `AUTH_SECRET` | 로그인 표에 서명하는 비밀 값 (16자 이상) |
 | `CRON_SECRET` | 원본 영상 30일 자동 삭제 API를 부를 때 쓰는 비밀 값 |
 

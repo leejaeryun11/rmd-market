@@ -7,7 +7,13 @@ import { createSessionToken, findAccountRole, SESSION_MS, type LoginRole } from 
 import { getAccounts, getAuthSecret, SESSION_COOKIE } from "@/lib/server/role";
 import { tooMany } from "@/lib/server/rate-limit";
 
-type Result = { ok: true; role: LoginRole } | { ok: false; message: string };
+type Result = { ok: true; role: LoginRole; displayName: string } | { ok: false; message: string };
+
+// 로그인한 운영자·구매자를 화면 위쪽에 부를 이름. 아이디 대신 이 이름을 보여 준다 (없으면 아이디)
+function displayName(id: unknown): string {
+  const name = process.env.ACCOUNT_DISPLAY_NAME?.trim();
+  return (name || String(id ?? "").trim()).slice(0, 20);
+}
 
 // 비밀번호를 하나씩 넣어 보는 공격을 늦추기 위해, 틀렸을 때는 잠시 기다렸다가 답한다
 const FAIL_DELAY_MS = 800;
@@ -35,7 +41,7 @@ export async function login(id: unknown, password: unknown): Promise<Result> {
     path: "/",
     maxAge: SESSION_MS / 1000,
   });
-  return { ok: true, role };
+  return { ok: true, role, displayName: displayName(id) };
 }
 
 export async function logout(): Promise<void> {

@@ -4,3 +4,8 @@
 export function formatWon(amount: number): string {
   return `${amount.toLocaleString("ko-KR")}원`;
 }
+
+// ISO 날짜 → "2026. 12. 17." (서버와 브라우저가 같게 보이도록 한국 시간으로 고정)
+export function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" });
+}

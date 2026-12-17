@@ -94,3 +94,35 @@ export function rowToMotion(r: MotionRow): Motion {
     createdAt: r.created_at,
   };
 }
+
+// 상태를 화면에 보여 줄 때 쓰는 이름
+export const STATUS_LABEL: Record<MotionStatus, string> = {
+  checked: "검사 통과 · 검수 대기",
+  approved: "승인됨 · 정형화 대기",
+  formatted: "정형화 완료 · 판매 승인 대기",
+  on_sale: "판매 중",
+  rejected: "반려됨",
+};
+
+// 영상 제공자의 "내 영상" 목록에 보내는 정보 (원본 영상 위치와 관절 데이터는 보내지 않는다)
+export type ProviderMotion = {
+  id: string;
+  name: string;
+  status: MotionStatus;
+  rejectReason: string | null;
+  createdAt: string;
+};
+
+export function toProviderMotion(m: Motion): ProviderMotion {
+  return { id: m.id, name: m.name, status: m.status, rejectReason: m.rejectReason, createdAt: m.createdAt };
+}
+
+// 운영자 검수 화면용: 원본 영상을 볼 수 있는 임시 주소를 함께 담는다 (운영자 전용)
+export type ReviewMotion = {
+  id: string;
+  name: string;
+  description: string;
+  providerName: string;
+  createdAt: string;
+  videoUrl: string | null;
+};

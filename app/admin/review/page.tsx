@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import RoleGate from "@/app/ui/role-gate";
 import { isAdminRequest } from "@/lib/server/role";
+import NotAdmin from "@/app/admin/ui/not-admin";
 import { getPendingMotions } from "@/lib/server/motions";
 import ReviewCard from "./ui/review-card";
 
@@ -31,7 +32,7 @@ export default function ReviewPage() {
 }
 
 async function PendingList() {
-  // 운영자 역할이 아니면 운영자 데이터(원본 영상 주소 등)를 내려보내지 않고 안내를 보여 준다
+  // 운영자로 로그인하지 않았으면 운영자 데이터(원본 영상 주소 등)를 내려보내지 않고 안내를 보여 준다
   if (!(await isAdminRequest())) return <NotAdmin />;
   const motions = await getPendingMotions();
   if (motions.length === 0) {
@@ -45,9 +46,4 @@ async function PendingList() {
       ))}
     </section>
   );
-}
-
-// 역할 쿠키가 운영자가 아니면 운영자 데이터를 내려보내지 않고 안내만 보여 준다
-function NotAdmin() {
-  return <p className="glass rounded-xl p-6 text-slate-300">운영자 역할로 들어와야 볼 수 있어요. 첫 화면에서 운영자를 골라 주세요.</p>;
 }

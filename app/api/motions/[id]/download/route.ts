@@ -1,9 +1,14 @@
 // 구매한 동작의 관절 데이터 파일 내려받기 (판매 중인 동작만, 원본 영상 정보는 넣지 않는다)
 
 import { getBuyerMotionDetail } from "@/lib/server/motions";
+import { isBuyerRequest } from "@/lib/server/role";
 import { buildMotionDataset } from "@/lib/motion-dataset";
 
 export async function GET(_req: Request, ctx: RouteContext<"/api/motions/[id]/download">) {
+  // 구매자(고객사)로 로그인한 사람만 데이터 파일을 받을 수 있다
+  if (!(await isBuyerRequest())) {
+    return Response.json({ error: "구매자로 로그인해야 내려받을 수 있습니다." }, { status: 401 });
+  }
   const { id } = await ctx.params;
   const motion = await getBuyerMotionDetail(id);
   if (!motion) {

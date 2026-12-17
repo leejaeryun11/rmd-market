@@ -13,6 +13,7 @@ import {
   type BuyerMotionDetail,
   type FormatMotion,
   type MotionRow,
+  type MotionStatus,
   type ProviderMotion,
   type ReviewMotion,
 } from "@/lib/motion";
@@ -120,4 +121,17 @@ export async function getProviderMotions(providerName: string): Promise<Provider
     .order("created_at", { ascending: false });
   if (error) throw new Error(`내 영상 목록을 읽지 못했습니다: ${error.message}`);
   return (data ?? []).map((r) => toProviderMotion(rowToMotion({ ...r, joints: null } as MotionRow)));
+}
+
+// 운영자 첫 화면 현황판용: 상태별 동작 개수 (반드시 운영자 확인 뒤에만 부른다)
+export async function countMotionsByStatus(): Promise<Record<MotionStatus, number>> {
+  await connection();
+  const { data, error } = await getSupabase().from("motions").select("status");
+  if (error) throw new Error(`상태별 개수를 읽지 못했습니다: ${error.message}`);
+  const counts: Record<MotionStatus, number> = { checked: 0, approved: 0, formatted: 0, on_sale: 0, rejected: 0 };
+  for (const row of data ?? []) {
+    const s = (row as { status: MotionStatus }).status;
+    if (s in counts) counts[s] += 1;
+  }
+  return counts;
 }

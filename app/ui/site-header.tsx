@@ -6,13 +6,16 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ROLE_INFO } from "@/lib/roles";
 import { clearUser, useCurrentUser } from "@/lib/current-user";
+import { logout } from "@/app/login/actions";
 
 export default function SiteHeader() {
   const router = useRouter();
   const { user } = useCurrentUser();
 
-  function changeRole() {
-    clearUser(); // 역할 쿠키도 함께 지워져, 서버도 더 이상 운영자로 보지 않는다
+  // 로그아웃: 서버의 로그인 표 쿠키와 화면에 저장한 역할을 함께 지운다
+  async function signOut() {
+    await logout();
+    clearUser();
     router.push("/");
   }
 
@@ -30,12 +33,20 @@ export default function SiteHeader() {
             <span>{user.name}</span>
             <button
               type="button"
-              onClick={changeRole}
+              onClick={signOut}
               className="rounded-lg border border-white/15 px-3 py-1 hover:bg-white/10"
             >
-              역할 바꾸기
+              {user.role === "provider" ? "나가기" : "로그아웃"}
             </button>
           </div>
+        )}
+        {!user && (
+          <Link
+            href="/login"
+            className="rounded-lg border border-cyan-400/40 px-3 py-1 text-sm text-cyan-200 hover:bg-cyan-400/10"
+          >
+            로그인
+          </Link>
         )}
       </div>
     </header>

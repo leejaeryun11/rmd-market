@@ -1,7 +1,7 @@
 "use client";
 
 // 역할별 화면의 문지기: 그 역할을 고른 사람에게만 내용을 보여 준다.
-// 로그인이 없는 실습용이라 보안 장치가 아니라 안내용이다.
+// 화면 안내용이다. 운영자·구매자 데이터는 서버가 로그인 표로 따로 확인한다 (lib/server/role.ts).
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -29,10 +29,10 @@ export default function RoleGate({ role, children }: { role: Role; children: Rea
           이 화면은 <strong>{ROLE_INFO[role].label}</strong> 역할로 들어와야 볼 수 있어요.
         </p>
         <Link
-          href="/"
+          href={role === "provider" ? "/" : "/login"}
           className="rounded-lg btn-neon px-4 py-2 text-sm font-medium text-white"
         >
-          역할 고르러 가기
+          {role === "provider" ? "이름 넣고 시작하기" : "로그인하러 가기"}
         </Link>
       </div>
     );

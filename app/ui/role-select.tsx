@@ -1,6 +1,6 @@
 "use client";
 
-// 첫 화면의 역할 선택 상자: 이름을 넣고 역할을 고르면 그 역할의 첫 화면으로 이동한다
+// 첫 화면의 역할 선택 상자: 영상 제공자는 이름만 넣고 바로 시작하고, 구매자·운영자는 로그인 화면으로 간다
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -17,6 +17,10 @@ export default function RoleSelect() {
   const [error, setError] = useState("");
 
   function choose(role: Role) {
+    if (role !== "provider") {
+      router.push("/login"); // 구매자(고객사)와 운영자는 아이디·비밀번호로 로그인한다
+      return;
+    }
     const trimmed = name.trim();
     if (trimmed === "") {
       setError("이름을 먼저 입력해 주세요.");
@@ -29,7 +33,7 @@ export default function RoleSelect() {
   return (
     <div className="flex flex-col gap-6">
       <label className="flex flex-col gap-2">
-        <span className="text-sm font-medium">이름</span>
+        <span className="text-sm font-medium">이름 (영상 제공자)</span>
         <input
           value={name}
           onChange={(e) => {
@@ -54,6 +58,7 @@ export default function RoleSelect() {
             <span className="eyebrow">{role}</span>
             <span className="text-lg font-semibold">{ROLE_INFO[role].label}</span>
             <span className="text-sm text-slate-300">{ROLE_INFO[role].description}</span>
+            <span className="mt-1 text-xs text-slate-400">{role === "provider" ? "로그인 없이 이름만" : "아이디로 로그인 →"}</span>
           </button>
         ))}
       </div>

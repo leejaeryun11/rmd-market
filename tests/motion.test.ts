@@ -13,6 +13,7 @@ function makeMotion(overrides: Partial<Motion>): Motion {
     status: "on_sale",
     providerName: "홍길동",
     videoPath: "videos/secret.mp4",
+    joints: null,
     rejectReason: null,
     createdAt: "2026-12-17T00:00:00.000Z",
     ...overrides,

@@ -5,6 +5,8 @@
 // 그래서 구매자 쪽으로 나가는 응답은 반드시 toBuyerMotions()를 거쳐,
 // 판매 중인 데이터의 허용된 칸만 내보낸다. 새 칸을 추가해도 여기서 고르지 않으면 나가지 않는다.
 
+import type { JointData } from "./joints";
+
 // 동작 데이터의 처리 상태 (PLAN 세부 단계: 검사 통과 → 승인 → 정형화 완료 → 판매 중 / 반려)
 export type MotionStatus = "checked" | "approved" | "formatted" | "on_sale" | "rejected";
 
@@ -18,6 +20,7 @@ export type Motion = {
   status: MotionStatus;
   providerName: string; // 영상 제공자 이름 (구매자에게 보내지 않는다)
   videoPath: string | null; // 원본 영상 위치 (운영자 전용, 구매자에게 절대 보내지 않는다)
+  joints: JointData | null; // 정형화된 관절 데이터 (정형화 전에는 비어 있다)
   rejectReason: string | null; // 반려 사유 (영상 제공자와 운영자만 본다)
   createdAt: string; // 올린 날짜 (ISO 형식)
 };
@@ -31,15 +34,63 @@ export type BuyerMotion = {
   price: number;
 };
 
+// 구매자 상세 화면용: 3D 미리보기에 쓸 관절 데이터를 함께 보낸다 (가상 형상만, 원본 영상은 없음)
+export type BuyerMotionDetail = BuyerMotion & { joints: JointData };
+
+// 구매자에게 보여도 되는 상태인지: 판매 중이고 가격이 정해져 있어야 한다
+function isForSale(m: Motion): m is Motion & { price: number } {
+  return m.status === "on_sale" && m.price !== null;
+}
+
+// 허용된 칸만 새로 담는다
+function pickBuyerFields(m: Motion & { price: number }): BuyerMotion {
+  return {
+    id: m.id,
+    name: m.name,
+    description: m.description,
+    supportedRobots: [...m.supportedRobots],
+    price: m.price,
+  };
+}
+
 // 판매 중이고 가격이 정해진 동작만 남기고, 허용된 칸만 새로 담아 돌려준다
 export function toBuyerMotions(motions: Motion[]): BuyerMotion[] {
-  return motions
-    .filter((m) => m.status === "on_sale" && m.price !== null)
-    .map((m) => ({
-      id: m.id,
-      name: m.name,
-      description: m.description,
-      supportedRobots: [...m.supportedRobots],
-      price: m.price as number,
-    }));
+  return motions.filter(isForSale).map(pickBuyerFields);
+}
+
+// 상세 화면용: 판매 중이고 관절 데이터가 있을 때만 돌려준다. 아니면 null
+export function toBuyerMotionDetail(m: Motion): BuyerMotionDetail | null {
+  if (!isForSale(m) || !m.joints) return null;
+  return { ...pickBuyerFields(m), joints: m.joints };
+}
+
+// 저장소의 한 줄(snake_case)을 앱에서 쓰는 모양(camelCase)으로 바꾼다
+export type MotionRow = {
+  id: string;
+  name: string;
+  description: string;
+  supported_robots: string[] | null;
+  price: number | null;
+  status: MotionStatus;
+  provider_name: string;
+  video_path: string | null;
+  joints: JointData | null;
+  reject_reason: string | null;
+  created_at: string;
+};
+
+export function rowToMotion(r: MotionRow): Motion {
+  return {
+    id: r.id,
+    name: r.name,
+    description: r.description,
+    supportedRobots: r.supported_robots ?? [],
+    price: r.price,
+    status: r.status,
+    providerName: r.provider_name,
+    videoPath: r.video_path,
+    joints: r.joints,
+    rejectReason: r.reject_reason,
+    createdAt: r.created_at,
+  };
 }

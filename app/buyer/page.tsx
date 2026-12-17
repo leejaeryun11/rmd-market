@@ -1,16 +1,25 @@
-// 구매자 첫 화면
+// 구매자 첫 화면: 위쪽 검색창, 아래 판매 중인 동작 카드 목록
 
-import RoleHome from "@/app/ui/role-home";
+import { Suspense } from "react";
+import RoleGate from "@/app/ui/role-gate";
+import MotionList from "./ui/motion-list";
 
 export default function BuyerPage() {
   return (
-    <RoleHome
-      role="buyer"
-      menus={[
-        { title: "동작 검색", description: "\"컵 집기\"처럼 원하는 동작을 검색해요." },
-        { title: "동작 목록", description: "판매 중인 동작 데이터를 둘러봐요." },
-        { title: "3D 미리보기와 구매", description: "가상 형상의 움직임을 보고 데이터를 사요." },
-      ]}
-    />
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-10">
+      <RoleGate role="buyer">
+        <section className="flex flex-col gap-2">
+          <p className="text-sm font-semibold text-blue-600">구매자 화면</p>
+          <h1 className="text-2xl font-bold">로봇에 가르칠 동작을 찾아보세요</h1>
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <h2 className="text-lg font-semibold">판매 중인 동작</h2>
+          <Suspense fallback={<p className="text-zinc-500">동작 목록을 불러오는 중…</p>}>
+            <MotionList />
+          </Suspense>
+        </section>
+      </RoleGate>
+    </main>
   );
 }

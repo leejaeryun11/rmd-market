@@ -1,4 +1,4 @@
-// 검색 결과 목록 (서버에서 Claude에게 물어 고른 동작만 보여 준다)
+// 검색 결과 목록 (서버에서 OpenAI에게 물어 고른 동작만 보여 준다)
 
 import Link from "next/link";
 import { searchMotions } from "@/lib/server/search";

@@ -34,9 +34,14 @@ const OUTPUT_SCHEMA = {
   additionalProperties: false,
 };
 
+// 응답을 기다리는 최대 시간과 재시도 횟수. SDK 기본값(10분, 2번 재시도)이면 검색 화면이 오래 멈출 수 있어,
+// 최악에도 1분 안에 결과나 안내가 나오도록 줄인다 (PRD 3번: 찾기까지 1분 이내)
+const TIMEOUT_MS = 20_000;
+const MAX_RETRIES = 1;
+
 let client: OpenAI | null = null;
 function getClient(): OpenAI {
-  client ??= new OpenAI();
+  client ??= new OpenAI({ timeout: TIMEOUT_MS, maxRetries: MAX_RETRIES });
   return client;
 }
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import RoleGate from "@/app/ui/role-gate";
+import { isAdminRequest } from "@/lib/server/role";
 import SalesTable from "@/app/ui/sales-table";
 import { formatWon } from "@/lib/format";
 import { summarizeSales } from "@/lib/revenue";
@@ -31,6 +32,8 @@ export default function SalesPage() {
 }
 
 async function Sales() {
+  // 다른 역할로 들어온 사람에게는 운영자 데이터(원본 영상 주소 등)를 내려보내지 않는다
+  if (!(await isAdminRequest())) return null;
   const summary = summarizeSales(await getSales());
   if (summary.count === 0) {
     return <p className="rounded-xl border border-dashed border-zinc-300 p-6 text-zinc-500 dark:border-zinc-700">아직 판매 기록이 없어요.</p>;

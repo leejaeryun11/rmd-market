@@ -3,6 +3,7 @@
 // 운영자 검수 서버 함수: 검사 통과 영상을 승인하거나 사유와 함께 반려한다 (PLAN 작업 8)
 
 import { refresh } from "next/cache";
+import { ADMIN_ONLY_MESSAGE, isAdminRequest } from "@/lib/server/role";
 import { getSupabase } from "@/lib/server/supabase";
 
 type Result = { ok: true } | { ok: false; message: string };
@@ -28,10 +29,12 @@ async function updatePending(id: string, values: Record<string, unknown>): Promi
 }
 
 export async function approveMotion(id: string): Promise<Result> {
+  if (!(await isAdminRequest())) return { ok: false, message: ADMIN_ONLY_MESSAGE };
   return updatePending(id, { status: "approved", reject_reason: null });
 }
 
 export async function rejectMotion(id: string, reason: string): Promise<Result> {
+  if (!(await isAdminRequest())) return { ok: false, message: ADMIN_ONLY_MESSAGE };
   const text = typeof reason === "string" ? reason.trim().slice(0, 300) : "";
   if (!text) return { ok: false, message: "반려 사유를 넣어 주세요." };
   return updatePending(id, { status: "rejected", reject_reason: text });

@@ -4,12 +4,19 @@
 // 로그인이 없는 실습용이라 보안 장치가 아니라 안내용이다.
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
 import { ROLE_INFO, type Role } from "@/lib/roles";
-import { useCurrentUser } from "@/lib/current-user";
+import { syncRoleCookie, useCurrentUser } from "@/lib/current-user";
 
 export default function RoleGate({ role, children }: { role: Role; children: ReactNode }) {
   const { user, ready } = useCurrentUser();
+  const router = useRouter();
+
+  // 서버가 역할을 확인할 수 있게 쿠키를 맞추고, 바뀌었으면 서버 데이터를 다시 받아 온다
+  useEffect(() => {
+    if (user && syncRoleCookie(user)) router.refresh();
+  }, [user, router]);
 
   if (!ready) {
     return <p className="text-zinc-500">불러오는 중…</p>;

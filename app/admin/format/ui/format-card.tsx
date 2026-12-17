@@ -9,6 +9,7 @@ import type { FormatResult } from "@/lib/formatting";
 import type { FormatMotion } from "@/lib/motion";
 import { saveFormatted } from "../actions";
 import { extractJoints, PoseModelError } from "./extract-joints";
+import RejectBox from "./reject-box";
 
 type Phase =
   | { kind: "idle" }
@@ -129,6 +130,18 @@ export default function FormatCard({ motion }: { motion: FormatMotion }) {
           <p role="alert" className="text-sm text-red-600">
             {saveError}
           </p>
+        )}
+        {!running && !saving && (
+          <div className="mt-auto border-t border-zinc-200 pt-3 dark:border-zinc-800">
+            <RejectBox
+              motionId={motion.id}
+              hint={
+                motion.videoUrl
+                  ? "정형화할 수 없는 영상이면 사유를 넣어 반려해요."
+                  : "원본 영상이 없어 정형화할 수 없어요. 사유를 넣어 반려해 주세요."
+              }
+            />
+          </div>
         )}
       </div>
     </article>

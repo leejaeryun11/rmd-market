@@ -6,7 +6,8 @@ import { useState, useTransition } from "react";
 import SkeletonViewer from "@/app/ui/skeleton-viewer";
 import type { JointData } from "@/lib/joints";
 import type { FormatMotion } from "@/lib/motion";
-import { approveSale } from "../actions";
+import { approveSale, redoFormat } from "../actions";
+import RejectBox from "./reject-box";
 
 export default function SaleCard({ motion, joints }: { motion: FormatMotion; joints: JointData }) {
   const [price, setPrice] = useState("");
@@ -14,10 +15,10 @@ export default function SaleCard({ motion, joints }: { motion: FormatMotion; joi
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  function submit() {
+  function run(action: () => Promise<{ ok: true } | { ok: false; message: string }>) {
     setMessage(null);
     startTransition(async () => {
-      const r = await approveSale(motion.id, price, robots);
+      const r = await action();
       if (!r.ok) setMessage(r.message);
     });
   }
@@ -57,7 +58,7 @@ export default function SaleCard({ motion, joints }: { motion: FormatMotion; joi
         <button
           type="button"
           disabled={pending || !price.trim()}
-          onClick={submit}
+          onClick={() => run(() => approveSale(motion.id, price, robots))}
           className="self-start rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:bg-zinc-300"
         >
           {pending ? "처리 중…" : "판매 승인"}
@@ -67,6 +68,18 @@ export default function SaleCard({ motion, joints }: { motion: FormatMotion; joi
             {message}
           </p>
         )}
+        <div className="mt-auto flex flex-col gap-3 border-t border-zinc-200 pt-3 dark:border-zinc-800">
+          <p className="text-xs text-zinc-500">결과가 이상하면 다시 정형화하거나, 쓸 수 없는 영상이면 반려해요.</p>
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => run(() => redoFormat(motion.id))}
+            className="self-start rounded-lg border border-zinc-300 px-4 py-2 text-sm dark:border-zinc-700"
+          >
+            다시 정형화
+          </button>
+          <RejectBox motionId={motion.id} />
+        </div>
       </div>
     </article>
   );

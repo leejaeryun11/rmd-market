@@ -2,6 +2,11 @@
 
 export type Role = "provider" | "buyer" | "admin";
 
+// 고른 역할을 서버도 알 수 있게 담아 두는 쿠키 이름.
+// 로그인이 없는 실습이라 보안 장치는 아니지만(누구나 역할을 고를 수 있다),
+// 다른 역할로 들어온 사람에게 운영자 데이터가 내려가거나 운영자 기능이 실행되는 것은 서버에서 막는다.
+export const ROLE_COOKIE = "rmd-role";
+
 export type CurrentUser = {
   role: Role;
   name: string;

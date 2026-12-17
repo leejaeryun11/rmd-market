@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import RoleGate from "@/app/ui/role-gate";
+import { isAdminRequest } from "@/lib/server/role";
 import { getFormatQueue } from "@/lib/server/motions";
 import FormatCard from "./ui/format-card";
 import SaleCard from "./ui/sale-card";
@@ -31,6 +32,8 @@ export default function FormatPage() {
 }
 
 async function Queue() {
+  // 다른 역할로 들어온 사람에게는 운영자 데이터(원본 영상 주소 등)를 내려보내지 않는다
+  if (!(await isAdminRequest())) return null;
   const { approved, formatted } = await getFormatQueue();
   return (
     <>

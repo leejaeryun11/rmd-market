@@ -3,6 +3,7 @@
 import { Suspense } from "react";
 import RoleGate from "@/app/ui/role-gate";
 import { normalizeQuery } from "@/lib/search";
+import { isSite } from "@/lib/sites";
 import MotionList from "./ui/motion-list";
 import SearchBox from "./ui/search-box";
 import SearchResults from "./ui/search-results";
@@ -24,9 +25,11 @@ export default function BuyerPage({ searchParams }: PageProps<"/buyer">) {
   );
 }
 
-// 주소의 검색어(?q=)를 읽어 검색 결과 또는 전체 목록을 보여 준다
+// 주소의 검색어(?q=)를 읽어 검색 결과 또는 전체 목록을 보여 준다. 현장(?site=)으로 목록을 거를 수 있다
 async function BuyerBody({ searchParams }: { searchParams: PageProps<"/buyer">["searchParams"] }) {
-  const query = normalizeQuery((await searchParams).q);
+  const params = await searchParams;
+  const query = normalizeQuery(params.q);
+  const site = isSite(params.site) ? params.site : null;
 
   return (
     <>
@@ -38,9 +41,9 @@ async function BuyerBody({ searchParams }: { searchParams: PageProps<"/buyer">["
         </Suspense>
       ) : (
         <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">판매 중인 동작</h2>
+          <h2 className="text-lg font-semibold">현장별 동작 데이터</h2>
           <Suspense fallback={<p className="text-slate-400">동작 목록을 불러오는 중…</p>}>
-            <MotionList />
+            <MotionList site={site} />
           </Suspense>
         </section>
       )}

@@ -10,7 +10,7 @@ export default function AdminPage() {
       role="admin"
       menus={[
         { title: "검수 대기 영상", description: "AI 검사를 통과한 영상을 승인하거나 반려해요.", href: "/admin/review", icon: "review" },
-        { title: "정형화와 판매 등록", description: "승인한 영상을 정형화하고 가격을 정해 판매해요.", href: "/admin/format", icon: "format" },
+        { title: "AI 정형화 센터", description: "원터치 AI ① 벡터 추출 · AI ② 로봇 데이터 변환 후 판매 승인해요.", href: "/admin/format", icon: "format" },
         { title: "판매 현황", description: "전체 판매와 30% 수익을 봐요.", href: "/admin/sales", icon: "sales" },
       ]}
       aside={

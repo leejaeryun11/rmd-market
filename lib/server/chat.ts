@@ -6,6 +6,7 @@ import OpenAI from "openai";
 import { getBuyerMotions } from "./motions";
 import { overLimit, tooMany } from "./rate-limit";
 import { formatWon } from "@/lib/format";
+import { SITE_LABEL } from "@/lib/sites";
 
 const MODEL = "gpt-5.4-mini";
 const TIMEOUT_MS = 20_000;
@@ -28,7 +29,9 @@ const SYSTEM_PROMPT = `당신은 R.M.D Market(로봇 모션 데이터 장터)의
 - 판매 금액은 영상 제공자 70%, R.M.D Market 30%로 나눕니다. 가격은 운영자가 정합니다.
 - 구매자는 원본 영상을 볼 수 없고, 3D 가상 형상 미리보기만 봅니다. 구매하면 관절 좌표와 몸 위치·관절 회전·손 모양·중심 이동·시간·신뢰도 데이터가 담긴 JSON 파일을 내려받습니다.
 - 실습용 서비스라 실제 결제·정산은 되지 않습니다. 로봇 연결·학습 기능은 없습니다.
-- 메뉴: 영상 제공자(영상 올리기, 내 영상, 수익 내역), 구매자(동작 검색·상세·구매), 운영자(검수, 정형화와 판매 등록, 판매 현황).
+- 동작 데이터는 쓰이는 현장별로 가정·공장·병원·공통 동작으로 나뉘어 있고, 구매자 목록 위 탭으로 골라 볼 수 있습니다.
+- 운영자 AI 정형화 센터: AI ① 모션 벡터 추출기가 버튼 한 번으로 영상에서 관절 33개 벡터를 뽑고, AI ② 로봇 학습 데이터 변환기가 버튼 한 번으로 움직임 데이터·학습 에피소드(관찰값·행동값)·품질 검사·현장 분류를 만듭니다.
+- 메뉴: 영상 제공자(영상 올리기, 내 영상, 수익 내역), 구매자(현장별 동작 목록·검색·상세·구매), 운영자(검수, AI 정형화 센터, 판매 현황).
 - 동작을 추천할 때는 판매 목록에 있는 이름만 씁니다.`;
 
 let client: OpenAI | null = null;
@@ -67,7 +70,10 @@ export async function chat(messages: ChatMessage[]): Promise<ChatOutcome> {
   try {
     const motions = await getBuyerMotions();
     const catalog = motions
-      .map((m) => `- ${m.name} (${formatWon(m.price)}, 지원 로봇: ${m.supportedRobots.join("·")}): ${m.description}`)
+      .map(
+        (m) =>
+          `- ${m.name} (${m.site ? `${SITE_LABEL[m.site]} 현장, ` : ""}${formatWon(m.price)}, 지원 로봇: ${m.supportedRobots.join("·")}): ${m.description}`,
+      )
       .join("\n");
     const completion = await getClient().chat.completions.create({
       model: MODEL,

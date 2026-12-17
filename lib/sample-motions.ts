@@ -1,7 +1,8 @@
-// 실습용 샘플 동작 10개를 만드는 도구 (PLAN 작업 2)
+// 실습용 샘플 동작을 만드는 도구 (PLAN 작업 2). 현장별(가정·공장·병원·공통 동작)로 나눠 37개를 만든다
 // 실제 촬영 데이터가 아니라, 간단한 관절 각도 계산으로 만든 가상 데이터다 (PRD 7번: 공개 등급).
 
 import { JOINT_FORMAT, type JointData, type Vec3 } from "./joints";
+import type { Site } from "./sites";
 
 // 한 장면의 자세를 정하는 관절 각도 (단위: 라디안)
 type Pose = {
@@ -136,8 +137,25 @@ function makeMotion(seconds: number, poseAt: (t: number) => Pose, fps = 30): Joi
   return { format: JOINT_FORMAT, fps, frames };
 }
 
+// 제자리 걸음 다리 움직임 (s는 -1~1 사이 사인 값)
+function walkLegs(s: number, amp = 0.4): Pose {
+  return {
+    lHip: amp * s, rHip: -amp * s,
+    lKnee: 1.25 * amp * Math.max(0, -s), rKnee: 1.25 * amp * Math.max(0, s),
+  };
+}
+
+// 현장별 기본 지원 로봇
+const ROBOTS: Record<Site, string[]> = {
+  home: ["휴머노이드", "가정용 서비스 로봇"],
+  factory: ["휴머노이드", "산업용 양팔 로봇", "물류 로봇"],
+  hospital: ["휴머노이드", "돌봄 로봇", "재활 보조 로봇"],
+  common: ["휴머노이드", "이족 보행 로봇"],
+};
+
 export type SampleMotion = {
   name: string;
+  site: Site;
   description: string;
   supportedRobots: string[];
   price: number;
@@ -149,6 +167,7 @@ export function buildSampleMotions(): SampleMotion[] {
   return [
     {
       name: "컵 집기",
+      site: "home",
       description: "테이블 위의 컵을 오른손으로 집어 가슴 높이까지 들어 올리는 동작 (pick up a cup)",
       supportedRobots: ["휴머노이드", "양팔 로봇"],
       price: 50000,
@@ -160,6 +179,7 @@ export function buildSampleMotions(): SampleMotion[] {
     },
     {
       name: "걷기",
+      site: "common",
       description: "제자리에서 팔다리를 번갈아 흔들며 자연스럽게 걷는 동작 (walk)",
       supportedRobots: ["휴머노이드", "이족 보행 로봇"],
       price: 80000,
@@ -175,6 +195,7 @@ export function buildSampleMotions(): SampleMotion[] {
     },
     {
       name: "손 흔들기",
+      site: "common",
       description: "오른손을 머리 위로 들고 좌우로 흔들어 인사하는 동작 (wave hello)",
       supportedRobots: ["휴머노이드", "양팔 로봇", "서비스 로봇"],
       price: 30000,
@@ -183,6 +204,7 @@ export function buildSampleMotions(): SampleMotion[] {
     },
     {
       name: "앉았다 일어서기",
+      site: "common",
       description: "팔을 앞으로 뻗으며 무릎을 굽혀 앉았다가 다시 일어서는 스쿼트 동작 (squat)",
       supportedRobots: ["휴머노이드", "이족 보행 로봇"],
       price: 70000,
@@ -194,6 +216,7 @@ export function buildSampleMotions(): SampleMotion[] {
     },
     {
       name: "박수 치기",
+      site: "common",
       description: "가슴 앞에서 두 손을 모아 박수를 치는 동작 (clap hands)",
       supportedRobots: ["휴머노이드", "양팔 로봇"],
       price: 30000,
@@ -205,6 +228,7 @@ export function buildSampleMotions(): SampleMotion[] {
     },
     {
       name: "허리 숙여 인사하기",
+      site: "common",
       description: "두 손을 모으고 허리를 앞으로 숙였다가 펴는 정중한 인사 동작 (bow)",
       supportedRobots: ["휴머노이드", "서비스 로봇"],
       price: 40000,
@@ -216,8 +240,9 @@ export function buildSampleMotions(): SampleMotion[] {
     },
     {
       name: "상자 들어 올리기",
+      site: "factory",
       description: "무릎을 굽혀 바닥의 상자를 두 손으로 잡고 허리 높이까지 들어 올리는 동작 (lift a box)",
-      supportedRobots: ["휴머노이드", "물류 로봇"],
+      supportedRobots: ["휴머노이드", "물류 로봇", "산업용 양팔 로봇"],
       price: 120000,
       providerName: "정다은",
       joints: makeMotion(4, (t) => {
@@ -227,6 +252,7 @@ export function buildSampleMotions(): SampleMotion[] {
     },
     {
       name: "공 차기",
+      site: "common",
       description: "오른발을 뒤로 뺐다가 앞으로 힘차게 차는 동작 (kick a ball)",
       supportedRobots: ["휴머노이드", "이족 보행 로봇"],
       price: 90000,
@@ -238,6 +264,7 @@ export function buildSampleMotions(): SampleMotion[] {
     },
     {
       name: "제자리 점프",
+      site: "common",
       description: "무릎을 굽혔다가 두 팔을 휘두르며 제자리에서 뛰어오르는 동작 (jump)",
       supportedRobots: ["휴머노이드"],
       price: 150000,
@@ -255,13 +282,334 @@ export function buildSampleMotions(): SampleMotion[] {
     },
     {
       name: "문 열기",
+      site: "home",
       description: "오른손을 앞으로 뻗어 손잡이를 잡고 몸을 돌리며 문을 당겨 여는 동작 (open a door)",
-      supportedRobots: ["휴머노이드", "서비스 로봇"],
+      supportedRobots: ["휴머노이드", "가정용 서비스 로봇"],
       price: 60000,
       providerName: "정다은",
       joints: makeMotion(3, (t) => {
         const d = wave01(t);
         return { rArmPitch: 1.3, rElbow: 0.2 + 0.9 * d, torsoYaw: -0.5 * d };
+      }),
+    },
+    // ───────── 가정 ─────────
+    {
+      name: "식탁 닦기",
+      site: "home",
+      description: "허리를 살짝 숙이고 오른손으로 식탁 위를 좌우로 문질러 닦는 동작 (wipe the table)",
+      supportedRobots: ROBOTS.home,
+      price: 60000,
+      providerName: "한도윤",
+      joints: makeMotion(4, (t) => ({ torsoPitch: 0.45, rArmPitch: 1.0, rElbow: 0.35, rArmRoll: 0.05 + 0.35 * sin2pi(t * 3), lArmPitch: 0.4, lElbow: 0.5 })),
+    },
+    {
+      name: "선반에 그릇 올리기",
+      site: "home",
+      description: "두 손으로 그릇을 들고 머리 높이 선반까지 올려놓는 동작 (put a bowl on a shelf)",
+      supportedRobots: ROBOTS.home,
+      price: 70000,
+      providerName: "오수아",
+      joints: makeMotion(3, (t) => {
+        const d = wave01(t);
+        return { lArmPitch: 0.7 + 1.6 * d, rArmPitch: 0.7 + 1.6 * d, lElbow: 1.2 - 1.0 * d, rElbow: 1.2 - 1.0 * d };
+      }),
+    },
+    {
+      name: "빨래 개기",
+      site: "home",
+      description: "가슴 앞에서 두 팔을 벌렸다 모으며 옷을 반으로 접어 개는 동작 (fold laundry)",
+      supportedRobots: ROBOTS.home,
+      price: 80000,
+      providerName: "김민지",
+      joints: makeMotion(4, (t) => {
+        const open = wave01(t * 2);
+        return { torsoPitch: 0.25, lArmPitch: 1.0, rArmPitch: 1.0, lArmRoll: 0.7 * open - 0.1, rArmRoll: 0.7 * open - 0.1, lElbow: 0.5, rElbow: 0.5 };
+      }),
+    },
+    {
+      name: "바닥 걸레질",
+      site: "home",
+      description: "무릎을 굽히고 허리를 숙여 두 손으로 바닥을 앞뒤로 닦는 동작 (mop the floor)",
+      supportedRobots: ROBOTS.home,
+      price: 70000,
+      providerName: "한도윤",
+      joints: makeMotion(4, (t) => {
+        const s = sin2pi(t * 2);
+        return { lHip: 0.5, rHip: 0.5, lKnee: 0.7, rKnee: 0.7, torsoPitch: 0.9, lArmPitch: 1.2 + 0.4 * s, rArmPitch: 1.2 + 0.4 * s, lElbow: 0.4 - 0.3 * s, rElbow: 0.4 - 0.3 * s };
+      }),
+    },
+    {
+      name: "청소기 밀기",
+      site: "home",
+      description: "오른손으로 청소기 손잡이를 잡고 걸으며 앞뒤로 밀고 당기는 동작 (vacuum)",
+      supportedRobots: ROBOTS.home,
+      price: 60000,
+      providerName: "오수아",
+      joints: makeMotion(4, (t) => {
+        const s = sin2pi(t * 2);
+        return { ...walkLegs(s, 0.25), torsoPitch: 0.2, rArmPitch: 0.7 + 0.4 * s, rElbow: 0.6 - 0.4 * s, lArmPitch: -0.2 * s };
+      }),
+    },
+    {
+      name: "냉장고에서 물건 꺼내기",
+      site: "home",
+      description: "몸을 살짝 숙이고 돌려 냉장고 안쪽으로 손을 뻗어 물건을 꺼내는 동작 (take from the fridge)",
+      supportedRobots: ROBOTS.home,
+      price: 65000,
+      providerName: "이서연",
+      joints: makeMotion(3, (t) => {
+        const d = wave01(t);
+        return { lHip: 0.3 * d, rHip: 0.3 * d, lKnee: 0.5 * d, rKnee: 0.5 * d, torsoPitch: 0.4 * d, torsoYaw: 0.3 * d, rArmPitch: 0.5 + 0.9 * d, rElbow: 1.0 - 0.8 * d };
+      }),
+    },
+    {
+      name: "화분에 물 주기",
+      site: "home",
+      description: "물뿌리개를 든 오른손을 앞으로 내밀어 기울이며 화분에 물을 주는 동작 (water a plant)",
+      supportedRobots: ROBOTS.home,
+      price: 50000,
+      providerName: "최유진",
+      joints: makeMotion(3, (t) => {
+        const d = wave01(t);
+        return { torsoPitch: 0.35 * d, rArmPitch: 0.6 + 0.5 * d, rElbow: 0.9 - 0.5 * d, rArmRoll: 0.2 * d };
+      }),
+    },
+    {
+      name: "이불 펴기",
+      site: "home",
+      description: "두 손으로 이불 끝을 잡고 위아래로 털어 펴는 동작 (spread a blanket)",
+      supportedRobots: ROBOTS.home,
+      price: 60000,
+      providerName: "정다은",
+      joints: makeMotion(3, (t) => {
+        const d = wave01(t * 2);
+        return { lArmPitch: 0.6 + 1.0 * d, rArmPitch: 0.6 + 1.0 * d, lElbow: 0.4, rElbow: 0.4, torsoPitch: 0.15 };
+      }),
+    },
+
+    // ───────── 공장 ─────────
+    {
+      name: "나사 조이기",
+      site: "factory",
+      description: "왼손으로 부품을 잡고 오른손 드라이버로 나사를 돌려 조이는 동작 (tighten a screw)",
+      supportedRobots: ROBOTS.factory,
+      price: 110000,
+      providerName: "정다은",
+      joints: makeMotion(3, (t) => ({ torsoPitch: 0.3, lArmPitch: 1.1, lElbow: 0.9, rArmPitch: 1.2, rElbow: 1.0, rArmRoll: 0.1 + 0.12 * sin2pi(t * 6) })),
+    },
+    {
+      name: "레버 당기기",
+      site: "factory",
+      description: "오른손으로 앞의 레버를 잡고 몸 쪽으로 힘껏 당기는 동작 (pull a lever)",
+      supportedRobots: ROBOTS.factory,
+      price: 90000,
+      providerName: "한도윤",
+      joints: makeMotion(2, (t) => {
+        const d = wave01(t);
+        return { rArmPitch: 1.5 - 0.8 * d, rElbow: 0.1 + 1.2 * d, torsoPitch: 0.2 - 0.25 * d, lArmPitch: 0.2 };
+      }),
+    },
+    {
+      name: "컨베이어 물건 옮기기",
+      site: "factory",
+      description: "왼쪽 컨베이어의 물건을 두 손으로 집어 몸을 돌려 오른쪽으로 옮기는 동작 (transfer between conveyors)",
+      supportedRobots: ROBOTS.factory,
+      price: 130000,
+      providerName: "박준호",
+      joints: makeMotion(4, (t) => {
+        const y = Math.cos(2 * Math.PI * t);
+        return { torsoYaw: 0.7 * y, torsoPitch: 0.25, lArmPitch: 1.0, rArmPitch: 1.0, lElbow: 0.7, rElbow: 0.7, lKnee: 0.15, rKnee: 0.15, lHip: 0.1, rHip: 0.1 };
+      }),
+    },
+    {
+      name: "망치질",
+      site: "factory",
+      description: "왼손으로 못을 잡고 오른손 망치를 들어 올렸다 내리치는 동작 (hammering)",
+      supportedRobots: ROBOTS.factory,
+      price: 90000,
+      providerName: "오수아",
+      joints: makeMotion(2, (t) => {
+        const s = sin2pi(t * 2);
+        return { torsoPitch: 0.3, lArmPitch: 0.9, lElbow: 0.8, rArmPitch: 1.1 + 0.8 * s, rElbow: 0.9 + 0.6 * s };
+      }),
+    },
+    {
+      name: "카트 밀기",
+      site: "factory",
+      description: "두 손으로 운반 카트 손잡이를 잡고 상체를 기울여 밀며 걷는 동작 (push a cart)",
+      supportedRobots: ROBOTS.factory,
+      price: 100000,
+      providerName: "박준호",
+      joints: makeMotion(4, (t) => ({ ...walkLegs(sin2pi(t * 2), 0.35), torsoPitch: 0.3, lArmPitch: 1.2, rArmPitch: 1.2, lElbow: 0.5, rElbow: 0.5 })),
+    },
+    {
+      name: "선반에서 부품 꺼내기",
+      site: "factory",
+      description: "높은 부품 선반으로 오른손을 뻗어 부품 상자를 꺼내 내리는 동작 (pick parts from a rack)",
+      supportedRobots: ROBOTS.factory,
+      price: 110000,
+      providerName: "김민지",
+      joints: makeMotion(3, (t) => {
+        const d = wave01(t);
+        return { torsoYaw: 0.3 * d, rArmPitch: 0.6 + 1.6 * d, rElbow: 0.8 - 0.6 * d, lArmPitch: 0.3 + 0.8 * d, lElbow: 0.6 };
+      }),
+    },
+    {
+      name: "버튼 누르기",
+      site: "factory",
+      description: "제어판의 버튼을 오른손 검지로 두 번 눌러 기계를 켜는 동작 (press a button)",
+      supportedRobots: ROBOTS.factory,
+      price: 50000,
+      providerName: "이서연",
+      joints: makeMotion(2, (t) => {
+        const d = wave01(t * 2);
+        return { rArmPitch: 1.3, rElbow: 1.1 - 0.9 * d, torsoPitch: 0.1 * d };
+      }),
+    },
+    {
+      name: "포장 테이프 붙이기",
+      site: "factory",
+      description: "상자 위로 허리를 숙이고 테이프를 왼쪽에서 오른쪽으로 길게 붙이는 동작 (tape a box)",
+      supportedRobots: ROBOTS.factory,
+      price: 80000,
+      providerName: "최유진",
+      joints: makeMotion(3, (t) => {
+        const d = wave01(t);
+        return { torsoPitch: 0.6, torsoYaw: 0.4 - 0.8 * d, rArmPitch: 1.1, rElbow: 0.4, lArmPitch: 0.9, lElbow: 0.6 };
+      }),
+    },
+
+    // ───────── 병원 ─────────
+    {
+      name: "환자 부축하기",
+      site: "hospital",
+      description: "왼팔로 환자의 등을 감싸고 오른손으로 팔을 받치며 천천히 함께 걷는 동작 (support a patient)",
+      supportedRobots: ROBOTS.hospital,
+      price: 140000,
+      providerName: "이서연",
+      joints: makeMotion(4, (t) => ({ ...walkLegs(sin2pi(t * 2), 0.2), lArmRoll: 0.9, lElbow: 1.2, rArmPitch: 0.9, rElbow: 0.8, torsoYaw: 0.15 })),
+    },
+    {
+      name: "휠체어 밀기",
+      site: "hospital",
+      description: "두 손으로 휠체어 손잡이를 잡고 천천히 밀며 걷는 동작 (push a wheelchair)",
+      supportedRobots: ROBOTS.hospital,
+      price: 120000,
+      providerName: "한도윤",
+      joints: makeMotion(4, (t) => ({ ...walkLegs(sin2pi(t * 2), 0.25), torsoPitch: 0.15, lArmPitch: 1.0, rArmPitch: 1.0, lElbow: 0.8, rElbow: 0.8 })),
+    },
+    {
+      name: "침대 시트 정리하기",
+      site: "hospital",
+      description: "침대 위로 허리를 숙이고 두 손으로 시트를 바깥쪽으로 쓸어 펴는 동작 (smooth bed sheets)",
+      supportedRobots: ROBOTS.hospital,
+      price: 90000,
+      providerName: "정다은",
+      joints: makeMotion(4, (t) => {
+        const open = wave01(t * 2);
+        return { torsoPitch: 0.7, lArmPitch: 1.3, rArmPitch: 1.3, lArmRoll: 0.6 * open, rArmRoll: 0.6 * open, lElbow: 0.3, rElbow: 0.3 };
+      }),
+    },
+    {
+      name: "약 건네기",
+      site: "hospital",
+      description: "약 컵을 든 오른손을 환자 쪽으로 천천히 내밀어 건네는 동작 (hand over medicine)",
+      supportedRobots: ROBOTS.hospital,
+      price: 70000,
+      providerName: "오수아",
+      joints: makeMotion(3, (t) => {
+        const d = wave01(t);
+        return { torsoPitch: 0.2 * d, rArmPitch: 0.3 + 1.1 * d, rElbow: 1.3 - 1.1 * d };
+      }),
+    },
+    {
+      name: "재활 팔 들기 운동",
+      site: "hospital",
+      description: "두 팔을 옆으로 천천히 어깨 위까지 들어 올렸다 내리는 재활 운동 동작 (lateral arm raise)",
+      supportedRobots: ROBOTS.hospital,
+      price: 80000,
+      providerName: "김민지",
+      joints: makeMotion(4, (t) => {
+        const d = wave01(t * 2);
+        return { lArmRoll: 0.1 + 1.5 * d, rArmRoll: 0.1 + 1.5 * d, lElbow: 0.1, rElbow: 0.1 };
+      }),
+    },
+    {
+      name: "손 소독하기",
+      site: "hospital",
+      description: "가슴 앞에서 두 손을 모아 비비며 손 소독제를 문지르는 동작 (sanitize hands)",
+      supportedRobots: ROBOTS.hospital,
+      price: 50000,
+      providerName: "최유진",
+      joints: makeMotion(3, (t) => {
+        const s = sin2pi(t * 4);
+        return { lArmPitch: 0.9 + 0.1 * s, rArmPitch: 0.9 - 0.1 * s, lElbow: 1.3, rElbow: 1.3, lArmRoll: -0.25, rArmRoll: -0.25 };
+      }),
+    },
+    {
+      name: "체온 재기",
+      site: "hospital",
+      description: "체온계를 든 오른손을 상대의 이마 높이로 들어 잠시 멈췄다 내리는 동작 (take a temperature)",
+      supportedRobots: ROBOTS.hospital,
+      price: 60000,
+      providerName: "박준호",
+      joints: makeMotion(3, (t) => {
+        const d = wave01(t);
+        return { torsoPitch: 0.15 * d, rArmPitch: 0.3 + 1.3 * d, rElbow: 1.0 - 0.3 * d };
+      }),
+    },
+    {
+      name: "환자 일으키기",
+      site: "hospital",
+      description: "무릎을 굽혀 두 팔로 앉은 환자를 받친 뒤 함께 일어서는 동작 (help a patient stand)",
+      supportedRobots: ROBOTS.hospital,
+      price: 150000,
+      providerName: "이서연",
+      joints: makeMotion(4, (t) => {
+        const d = wave01(t);
+        return { lHip: 0.9 * d, rHip: 0.9 * d, lKnee: 1.4 * d, rKnee: 1.4 * d, torsoPitch: 0.5 * d, lArmPitch: 1.3, rArmPitch: 1.3, lElbow: 0.7, rElbow: 0.7 };
+      }),
+    },
+
+    // ───────── 공통 동작 ─────────
+    {
+      name: "한 발 서기 균형",
+      site: "common",
+      description: "두 팔을 옆으로 벌리고 왼발을 들어 한 발로 균형을 잡는 동작 (single-leg balance)",
+      supportedRobots: ROBOTS.common,
+      price: 90000,
+      providerName: "최유진",
+      joints: makeMotion(4, (t) => {
+        const d = wave01(t);
+        return { lHip: 0.9 * d, lKnee: 1.3 * d, lArmRoll: 1.3 * d, rArmRoll: 1.3 * d };
+      }),
+    },
+    {
+      name: "팔 벌려 뛰기",
+      site: "common",
+      description: "두 팔을 머리 위로 크게 벌리며 가볍게 뛰는 준비 운동 동작 (jumping jacks)",
+      supportedRobots: ROBOTS.common,
+      price: 70000,
+      providerName: "한도윤",
+      joints: makeMotion(2, (t) => {
+        const d = wave01(t * 2);
+        return { lift: 0.08 * Math.abs(sin2pi(t * 2)), lArmRoll: 0.2 + 2.4 * d, rArmRoll: 0.2 + 2.4 * d, lKnee: 0.2 * (1 - d), rKnee: 0.2 * (1 - d) };
+      }),
+    },
+    {
+      name: "제자리 높이 걷기",
+      site: "common",
+      description: "계단을 오르듯 무릎을 높이 번갈아 들어 올리며 제자리에서 걷는 동작 (high knees)",
+      supportedRobots: ROBOTS.common,
+      price: 80000,
+      providerName: "오수아",
+      joints: makeMotion(3, (t) => {
+        const s = sin2pi(t * 2);
+        return {
+          lHip: 1.0 * Math.max(0, s), rHip: 1.0 * Math.max(0, -s),
+          lKnee: 1.3 * Math.max(0, s), rKnee: 1.3 * Math.max(0, -s),
+          lArmPitch: -0.5 * s, rArmPitch: 0.5 * s, lElbow: 1.2, rElbow: 1.2,
+        };
       }),
     },
   ];
@@ -276,4 +624,16 @@ export const SAMPLE_SALES: Record<string, number> = {
   "앉았다 일어서기": 1,
   "상자 들어 올리기": 2,
   "제자리 점프": 1,
+  "식탁 닦기": 2,
+  "빨래 개기": 3,
+  "바닥 걸레질": 1,
+  "나사 조이기": 4,
+  "컨베이어 물건 옮기기": 3,
+  "카트 밀기": 1,
+  "포장 테이프 붙이기": 2,
+  "환자 부축하기": 2,
+  "휠체어 밀기": 3,
+  "환자 일으키기": 1,
+  "재활 팔 들기 운동": 2,
+  "팔 벌려 뛰기": 1,
 };

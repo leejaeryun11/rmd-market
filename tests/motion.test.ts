@@ -14,6 +14,8 @@ function makeMotion(overrides: Partial<Motion>): Motion {
     providerName: "홍길동",
     videoPath: "videos/secret.mp4",
     joints: null,
+    site: "home",
+    dataset: null,
     rejectReason: null,
     createdAt: "2026-12-17T00:00:00.000Z",
     ...overrides,
@@ -24,7 +26,7 @@ describe("toBuyerMotions", () => {
   it("원본 영상 위치와 영상 제공자 정보는 내보내지 않는다", () => {
     const [result] = toBuyerMotions([makeMotion({})]);
     expect(Object.keys(result).sort()).toEqual(
-      ["description", "id", "name", "price", "supportedRobots"],
+      ["description", "id", "name", "price", "site", "supportedRobots"],
     );
     expect(JSON.stringify(result)).not.toContain("secret.mp4");
   });

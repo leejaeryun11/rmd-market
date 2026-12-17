@@ -9,6 +9,7 @@ import BuyButton from "@/app/buyer/ui/buy-button";
 import DataPipeline from "@/app/buyer/ui/data-pipeline";
 import { getBuyerMotionDetail } from "@/lib/server/motions";
 import { formatWon } from "@/lib/format";
+import { SITE_DESCRIPTION, SITE_LABEL } from "@/lib/sites";
 
 async function MotionDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -21,6 +22,14 @@ async function MotionDetail({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid gap-8 md:grid-cols-2">
         <SkeletonViewer joints={motion.joints} />
         <div className="flex flex-col gap-4">
+          {motion.site && (
+            <Link
+              href={`/buyer?site=${motion.site}`}
+              className="self-start rounded-full border border-cyan-300/40 bg-cyan-400/10 px-3 py-0.5 text-xs text-cyan-100 hover:bg-cyan-400/20"
+            >
+              {SITE_LABEL[motion.site]} 현장 · {SITE_DESCRIPTION[motion.site]}
+            </Link>
+          )}
           <h1 className="text-2xl font-bold text-neon sm:text-3xl">{motion.name}</h1>
           <p className="text-slate-200">{motion.description}</p>
           <div className="flex flex-col gap-1">

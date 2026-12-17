@@ -1,7 +1,9 @@
-// 샘플 동작 10개와 샘플 판매 기록을 Supabase에 넣는 스크립트 (PLAN 작업 2)
+// 현장별 샘플 동작과 샘플 판매 기록을 Supabase에 넣는 스크립트 (PLAN 작업 2)
+// 샘플도 AI ② 로봇 학습 데이터 변환을 거친 결과(dataset)와 현장(site)을 함께 넣는다
 // 실행: npm run seed  (여러 번 실행해도 샘플만 지우고 새로 넣는다)
 
 import { createClient } from "@supabase/supabase-js";
+import { convertForRobot } from "../lib/robot-training";
 import { buildSampleMotions, SAMPLE_SALES } from "../lib/sample-motions";
 
 const url = process.env.SUPABASE_URL;
@@ -30,6 +32,8 @@ async function main() {
         status: "on_sale",
         provider_name: s.providerName,
         joints: s.joints,
+        site: s.site,
+        dataset: convertForRobot(s.joints),
         is_sample: true,
       })),
     )

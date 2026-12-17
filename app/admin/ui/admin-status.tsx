@@ -17,8 +17,8 @@ export default async function AdminStatus() {
       title="전체 처리 현황"
       stages={[
         { label: "검수 대기", count: counts.checked, hint: "AI 검사를 통과해 승인·반려를 기다려요" },
-        { label: "정형화 대기", count: counts.approved, hint: "승인됨 · AI 정형화를 실행해 주세요" },
-        { label: "판매 승인 대기", count: counts.formatted, hint: "3D 확인 후 가격을 정해 주세요" },
+        { label: "AI ① 추출 대기", count: counts.approved, hint: "승인됨 · 원터치로 관절 벡터를 뽑아 주세요" },
+        { label: "AI ② 변환·판매 승인 대기", count: counts.formatted, hint: "원터치로 로봇 데이터로 바꾸고 가격을 정해 주세요" },
         { label: "판매 중", count: counts.on_sale, hint: "구매자 목록에 올라가 있어요" },
       ]}
       stats={[

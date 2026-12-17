@@ -2,7 +2,8 @@
 
 import { getBuyerMotionDetail } from "@/lib/server/motions";
 import { isBuyerRequest } from "@/lib/server/role";
-import { buildMotionDataset } from "@/lib/motion-dataset";
+import { convertForRobot } from "@/lib/robot-training";
+import { SITE_LABEL } from "@/lib/sites";
 
 export async function GET(_req: Request, ctx: RouteContext<"/api/motions/[id]/download">) {
   // 구매자(고객사)로 로그인한 사람만 데이터 파일을 받을 수 있다
@@ -15,13 +16,18 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/motions/[id]/do
     return Response.json({ error: "찾는 동작이 없거나 판매가 끝났습니다." }, { status: 404 });
   }
 
+  const robot = convertForRobot(motion.joints);
   const file = {
     name: motion.name,
+    site: motion.site ? SITE_LABEL[motion.site] : null,
     description: motion.description,
     supportedRobots: motion.supportedRobots,
     ...motion.joints, // format, fps, frames(장면별 33개 관절 좌표), confidence(있을 때만)
     // 로봇 학습용 움직임 데이터: 몸 위치, 관절 회전, 손 모양, 몸 중심 이동, 동작 시간, 신뢰도, 이벤트 라벨
-    dataset: buildMotionDataset(motion.joints),
+    dataset: robot.motion,
+    // 로봇 모방 학습용 에피소드: 장면마다 지금 자세(observation)와 다음 목표 자세(action), 정규화 통계
+    episode: robot.episode,
+    quality: robot.quality,
   };
   const fileName = encodeURIComponent(`${motion.name}.json`);
   return new Response(JSON.stringify(file), {

@@ -6,6 +6,8 @@
 // 판매 중인 데이터의 허용된 칸만 내보낸다. 새 칸을 추가해도 여기서 고르지 않으면 나가지 않는다.
 
 import type { JointData } from "./joints";
+import { isRobotDataset, type RobotDataset } from "./robot-training";
+import { isSite, type Site } from "./sites";
 
 // 동작 데이터의 처리 상태 (PLAN 세부 단계: 검사 통과 → 승인 → 정형화 완료 → 판매 중 / 반려)
 export type MotionStatus = "checked" | "approved" | "formatted" | "on_sale" | "rejected";
@@ -21,6 +23,8 @@ export type Motion = {
   providerName: string; // 영상 제공자 이름 (구매자에게 보내지 않는다)
   videoPath: string | null; // 원본 영상 위치 (운영자 전용, 구매자에게 절대 보내지 않는다)
   joints: JointData | null; // 정형화된 관절 데이터 (정형화 전에는 비어 있다)
+  site: Site | null; // 쓰이는 현장: 가정·공장·병원·공통 (로봇 학습 데이터로 변환할 때 정한다)
+  dataset: RobotDataset | null; // 로봇 학습 데이터 변환 결과 (변환 전에는 비어 있다)
   rejectReason: string | null; // 반려 사유 (영상 제공자와 운영자만 본다)
   createdAt: string; // 올린 날짜 (ISO 형식)
 };
@@ -32,6 +36,7 @@ export type BuyerMotion = {
   description: string;
   supportedRobots: string[];
   price: number;
+  site: Site | null;
 };
 
 // 구매자 상세 화면용: 3D 미리보기에 쓸 관절 데이터를 함께 보낸다 (가상 형상만, 원본 영상은 없음)
@@ -50,6 +55,7 @@ function pickBuyerFields(m: Motion & { price: number }): BuyerMotion {
     description: m.description,
     supportedRobots: [...m.supportedRobots],
     price: m.price,
+    site: m.site,
   };
 }
 
@@ -75,6 +81,8 @@ export type MotionRow = {
   provider_name: string;
   video_path: string | null;
   joints: JointData | null;
+  site?: string | null;
+  dataset?: unknown;
   reject_reason: string | null;
   created_at: string;
 };
@@ -90,6 +98,8 @@ export function rowToMotion(r: MotionRow): Motion {
     providerName: r.provider_name,
     videoPath: r.video_path,
     joints: r.joints,
+    site: isSite(r.site) ? r.site : null,
+    dataset: isRobotDataset(r.dataset) ? r.dataset : null,
     rejectReason: r.reject_reason,
     createdAt: r.created_at,
   };
@@ -99,7 +109,7 @@ export function rowToMotion(r: MotionRow): Motion {
 export const STATUS_LABEL: Record<MotionStatus, string> = {
   checked: "검사 통과 · 검수 대기",
   approved: "승인됨 · 정형화 대기",
-  formatted: "정형화 완료 · 판매 승인 대기",
+  formatted: "벡터 추출 완료 · 로봇 데이터 변환·판매 승인 대기",
   on_sale: "판매 중",
   rejected: "반려됨",
 };
@@ -128,7 +138,30 @@ export type ReviewMotion = {
 };
 
 // 운영자 정형화 화면용 (운영자 전용): 승인된 영상은 원본 영상 주소, 정형화를 마친 영상은 관절 데이터를 담는다
-export type FormatMotion = ReviewMotion & { joints: JointData | null };
+// 로봇 학습 데이터로 변환을 마쳤으면 현장 분류와 변환 결과 요약(품질 검사 등)을 함께 담는다
+export type FormatMotion = ReviewMotion & {
+  joints: JointData | null;
+  site: Site | null;
+  converted: ConvertedSummary | null;
+};
+
+// 운영자 화면에 보여 줄 변환 결과 요약 (에피소드 전체 값은 크기가 커서 보내지 않는다)
+export type ConvertedSummary = {
+  stateCount: number;
+  length: number;
+  events: number;
+  quality: RobotDataset["quality"];
+};
+
+export function summarizeConverted(ds: RobotDataset | null): ConvertedSummary | null {
+  if (!ds) return null;
+  return {
+    stateCount: ds.episode.stateNames.length,
+    length: ds.episode.length,
+    events: ds.motion.events.length,
+    quality: ds.quality,
+  };
+}
 
 // 판매 승인 때 넣는 값의 범위
 export const PRICE_MIN = 1000;

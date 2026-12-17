@@ -16,11 +16,12 @@ import {
   type MotionStatus,
   type ProviderMotion,
   type ReviewMotion,
+  summarizeConverted,
 } from "@/lib/motion";
 
 // 목록에 필요한 칸만 읽는다 (관절 데이터는 크기가 커서 목록에서는 읽지 않는다)
 const LIST_COLUMNS =
-  "id, name, description, supported_robots, price, status, provider_name, video_path, reject_reason, created_at";
+  "id, name, description, supported_robots, price, status, provider_name, video_path, reject_reason, created_at, site";
 
 // 구매자에게 보여 줄 판매 중인 동작 목록 (최신순)
 export async function getBuyerMotions(): Promise<BuyerMotion[]> {
@@ -95,7 +96,9 @@ export async function getFormatQueue(): Promise<{ approved: FormatMotion[]; form
   if (error) throw new Error(`정형화 대기 목록을 읽지 못했습니다: ${error.message}`);
   const motions = (data ?? []).map((r) => rowToMotion(r as MotionRow));
   const approved = await Promise.all(
-    motions.filter((m) => m.status === "approved").map(async (m) => ({ ...(await toReviewMotion(m)), joints: null })),
+    motions
+      .filter((m) => m.status === "approved")
+      .map(async (m) => ({ ...(await toReviewMotion(m)), joints: null, site: m.site, converted: null })),
   );
   // 판매 승인 단계에서는 원본 영상 대신 정형화된 3D 결과로 확인한다
   const formatted = motions
@@ -108,6 +111,8 @@ export async function getFormatQueue(): Promise<{ approved: FormatMotion[]; form
       createdAt: m.createdAt,
       videoUrl: null,
       joints: m.joints,
+      site: m.site,
+      converted: summarizeConverted(m.dataset),
     }));
   return { approved, formatted };
 }

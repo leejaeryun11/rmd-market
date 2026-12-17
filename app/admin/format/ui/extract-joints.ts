@@ -33,7 +33,8 @@ export async function extractJoints(videoUrl: string, onProgress: (ratio: number
       const poses = result.landmarks.map((lm, k) => {
         const pose: Pose = lm.map((p) => ({ x: p.x, y: p.y, visibility: p.visibility }));
         const world = result.worldLandmarks[k];
-        if (world) worldOf.set(pose, world.map((p) => ({ x: p.x, y: p.y, z: p.z })));
+        // 실제 공간 좌표에 화면에서 잰 관절별 추정 신뢰도를 함께 담는다
+        if (world) worldOf.set(pose, world.map((p, j) => ({ x: p.x, y: p.y, z: p.z, visibility: lm[j]?.visibility })));
         return pose;
       });
       frames.push(poses);

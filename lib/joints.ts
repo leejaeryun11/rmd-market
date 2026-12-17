@@ -12,6 +12,7 @@ export type JointData = {
   format: typeof JOINT_FORMAT;
   fps: number; // 1초에 몇 장면인지
   frames: Vec3[][]; // 장면마다 33개 관절 좌표
+  confidence?: number[][]; // 장면마다 33개 관절의 추정 신뢰도(0~1). 실제 영상을 정형화한 데이터에만 있다
 };
 
 export const JOINT_COUNT = 33;
@@ -42,6 +43,17 @@ export function isJointData(value: unknown): value is JointData {
   const v = value as Partial<JointData>;
   if (v.format !== JOINT_FORMAT || typeof v.fps !== "number" || v.fps <= 0) return false;
   if (!Array.isArray(v.frames) || v.frames.length === 0) return false;
+  if (v.confidence !== undefined) {
+    const c = v.confidence;
+    if (!Array.isArray(c) || c.length !== v.frames.length) return false;
+    const ok = c.every(
+      (row) =>
+        Array.isArray(row) &&
+        row.length === JOINT_COUNT &&
+        row.every((n) => typeof n === "number" && Number.isFinite(n) && n >= 0 && n <= 1),
+    );
+    if (!ok) return false;
+  }
   return v.frames.every(
     (frame) =>
       Array.isArray(frame) &&

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import RoleGate from "@/app/ui/role-gate";
 import { isAdminRequest } from "@/lib/server/role";
-import AdminLogin from "@/app/admin/ui/admin-login";
 import SalesTable from "@/app/ui/sales-table";
 import { formatWon } from "@/lib/format";
 import { summarizeSales } from "@/lib/revenue";
@@ -33,8 +32,8 @@ export default function SalesPage() {
 }
 
 async function Sales() {
-  // 운영자 비밀번호로 받은 운영자 표가 없으면 운영자 데이터(원본 영상 주소 등)를 내려보내지 않고 비밀번호 입력란을 보여 준다
-  if (!(await isAdminRequest())) return <AdminLogin />;
+  // 운영자 역할이 아니면 운영자 데이터(원본 영상 주소 등)를 내려보내지 않고 안내를 보여 준다
+  if (!(await isAdminRequest())) return <NotAdmin />;
   const summary = summarizeSales(await getSales());
   if (summary.count === 0) {
     return <p className="rounded-xl border border-dashed border-white/15 p-6 text-slate-400">아직 판매 기록이 없어요.</p>;
@@ -58,4 +57,9 @@ async function Sales() {
       <SalesTable summary={summary} showProvider />
     </>
   );
+}
+
+// 역할 쿠키가 운영자가 아니면 운영자 데이터를 내려보내지 않고 안내만 보여 준다
+function NotAdmin() {
+  return <p className="glass rounded-xl p-6 text-slate-300">운영자 역할로 들어와야 볼 수 있어요. 첫 화면에서 운영자를 골라 주세요.</p>;
 }

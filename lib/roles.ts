@@ -2,8 +2,8 @@
 
 export type Role = "provider" | "buyer" | "admin";
 
-// 고른 역할을 담아 두는 쿠키 이름 (화면 안내용). 누구나 바꿀 수 있으므로 서버는 이 값으로 운영자를 인정하지 않는다.
-// 운영자 확인은 운영자 비밀번호로 받은 서명된 쿠키로만 한다 (lib/server/role.ts).
+// 고른 역할을 담아 두는 쿠키 이름. 서버는 이 값이 admin일 때 운영자로 본다 (lib/server/role.ts).
+// 로그인이 없는 실습이라 누구나 운영자를 고를 수 있다 (운영자 비밀번호는 사용자 요청으로 없앴다).
 export const ROLE_COOKIE = "rmd-role";
 
 export type CurrentUser = {

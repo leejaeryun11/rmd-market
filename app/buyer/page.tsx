@@ -30,7 +30,8 @@ async function BuyerBody({ searchParams }: { searchParams: PageProps<"/buyer">["
 
   return (
     <>
-      <SearchBox defaultQuery={query ?? ""} />
+      {/* key: 추천 검색어·전체 목록 링크로 주소만 바뀌어도 검색창 글자를 새 검색어로 맞춘다 */}
+      <SearchBox key={`검색창:${query ?? ""}`} defaultQuery={query ?? ""} />
       {query ? (
         <Suspense key={query} fallback={<p className="text-zinc-500">&ldquo;{query}&rdquo; 검색 중…</p>}>
           <SearchResults query={query} />

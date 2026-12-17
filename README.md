@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# R.M.D Market (Robot Motion Data Market)
 
-## Getting Started
+일반인이 촬영 기준에 맞춰 올린 동작 영상을 로봇 학습용 표준 데이터로 정형화해, 로봇 회사에 판매하는 **모션 데이터 장터**입니다.
 
-First, run the development server:
+로봇 회사가 새 동작을 가르치려면 모션캡처 장비로 직접 촬영하고 데이터를 다듬어야 해서 시간과 비용이 많이 듭니다. R.M.D Market에서는 누구나 영상을 올리고, 로봇 회사는 정형화된 동작 데이터를 검색해 사서 바로 쓸 수 있습니다. 판매 수익은 영상 제공자 70%, R.M.D Market 30%로 나눕니다.
+
+- 기획서: [PRD.md](PRD.md)
+- 구현 계획: [PLAN.md](PLAN.md)
+
+## 사용자와 주요 기능
+
+로그인 대신 첫 화면에서 역할을 고릅니다 (실습 범위).
+
+| 역할 | 할 수 있는 일 |
+|---|---|
+| 영상 제공자 | 촬영 기준 확인 → 영상 업로드 (AI가 길이 5~60초, 전신 90% 이상, 확신도 80% 이상을 자동 검사) → 내 영상 상태·반려 사유 → 수익 내역(70%) |
+| 구매자 | 자연어 검색 ("pick cup" → "컵 집기") → 상세 화면에서 3D 뼈대 미리보기 → 구매하면 관절 좌표 JSON 파일 내려받기 |
+| 운영자 | 영상 검수(승인·반려) → AI 자동 정형화(관절 좌표 추출) → 3D 확인 후 가격 입력·판매 승인 → 전체 판매 현황(30%) |
+
+### 서비스 원칙
+
+- 구매자에게는 원본 영상을 보여 주지 않습니다. 가상 형상(3D 뼈대)이 같은 동작을 하는 모습만 보여 줍니다.
+- AI가 정형화한 결과는 운영자가 승인한 뒤에만 판매 목록에 올라갑니다.
+- 영상 검사와 정형화는 사용자의 브라우저 안에서 MediaPipe로 하므로 영상이 외부 AI 서비스로 나가지 않습니다.
+- 원본 영상은 비공개 보관함에 두고, 올린 지 30일이 지나면 자동으로 지웁니다.
+- 운영자 화면은 운영자 비밀번호를 넣어야 쓸 수 있습니다.
+
+### 이번 실습에서 만들지 않은 것
+
+실제 결제·정산, 로봇 연결·학습, 회원가입·로그인(역할 선택으로 대신), 모바일 앱
+
+## 기술 스택
+
+| 도구 | 쓰임 |
+|---|---|
+| Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4 | 화면과 서버 쪽 코드(API·Server Action) |
+| Supabase | 동작 데이터·판매 기록 저장, 원본 영상 비공개 보관함 |
+| MediaPipe (`@mediapipe/tasks-vision`) | 브라우저 안에서 영상 속 관절 찾기 (촬영 기준 검사, 자동 정형화) |
+| OpenAI API | 검색어의 뜻을 이해해 맞는 동작 고르기 |
+| three.js | 3D 뼈대 미리보기 |
+| Vitest | 핵심 규칙 자동 테스트 |
+| Vercel | 배포, 하루 한 번 원본 영상 정리 예약 실행(Cron) |
+
+## 직접 실행하기
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.local`에 아래 환경 변수가 필요합니다 (값은 저장소에 올리지 않습니다).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| 이름 | 설명 |
+|---|---|
+| `SUPABASE_URL` | Supabase 프로젝트 주소 |
+| `SUPABASE_SECRET_KEY` | Supabase 서버용 비밀 키 (서버 코드에서만 씀) |
+| `OPENAI_API_KEY` | 검색에 쓰는 OpenAI API 키 |
+| `ADMIN_PASSWORD` | 운영자 화면 비밀번호 (12자 이상) |
+| `CRON_SECRET` | 원본 영상 30일 자동 삭제 API를 부를 때 쓰는 비밀 값 |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+자주 쓰는 명령:
 
-## Learn More
+- `npm run dev`: 개발 서버
+- `npm run build`: 프로덕션 빌드
+- `npm run lint`: 코드 검사
+- `npm test`: 자동 테스트
+- `npm run seed`: 샘플 동작 데이터 10개와 샘플 판매 기록 넣기
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+DB 표와 보관함 설정은 `supabase/migrations/`에 있습니다.

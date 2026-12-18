@@ -1,5 +1,6 @@
 // 첫 화면: 서비스 소개와 역할 선택
 
+import Link from "next/link";
 import RoleSelect from "@/app/ui/role-select";
 
 export default function Home() {
@@ -19,6 +20,9 @@ export default function Home() {
           표준 데이터로 정형화합니다. 로봇 회사는 필요한 동작 데이터를 사서 바로
           학습에 쓰고, 판매 수익은 영상을 올린 분과 나눕니다.
         </p>
+        <Link href="/showcase" className="w-fit text-sm font-medium text-[#0a84ff] hover:underline">
+          R.M.D Market 한눈에 보기 →
+        </Link>
       </section>
 
       <section className="glass neon-top accent-violet flex flex-col gap-4 rounded-2xl p-6">

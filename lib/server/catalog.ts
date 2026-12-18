@@ -138,3 +138,42 @@ export async function getArchive(): Promise<ArchiveItem[]> {
     }),
   );
 }
+
+// 누구나 보는 회사 소개(홍보) 대시보드용 공개 숫자
+// 판매 금액·수익·제공자 이름 같은 운영자 전용 정보는 넣지 않고, 개수만 센다
+export type PublicStats = {
+  motions: number;
+  bySite: Record<Site | "none", number>;
+  packages: { id: string; name: string; site: Site | null; count: number; discount: number }[];
+  providers: number;
+  robots: { name: string; count: number }[];
+};
+
+export async function getPublicStats(): Promise<PublicStats> {
+  await connection();
+  const [{ data, error }, packages] = await Promise.all([
+    getSupabase().from("motions").select("site, supported_robots, provider_name").eq("status", "on_sale"),
+    getBuyerPackages(),
+  ]);
+  if (error) throw new Error(`공개 통계를 읽지 못했습니다: ${error.message}`);
+  const rows = data ?? [];
+  const bySite: PublicStats["bySite"] = { home: 0, factory: 0, hospital: 0, common: 0, none: 0 };
+  const robots = new Map<string, number>();
+  for (const r of rows) {
+    bySite[isSite(r.site) ? r.site : "none"]++;
+    for (const name of (r.supported_robots ?? []) as string[]) robots.set(name, (robots.get(name) ?? 0) + 1);
+  }
+  return {
+    motions: rows.length,
+    bySite,
+    packages: packages.map((p) => ({
+      id: p.id,
+      name: p.name,
+      site: p.site,
+      count: p.motions.length,
+      discount: p.separateTotal > 0 ? Math.round((1 - p.price / p.separateTotal) * 100) : 0,
+    })),
+    providers: new Set(rows.map((r) => r.provider_name)).size,
+    robots: [...robots].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count),
+  };
+}

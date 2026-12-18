@@ -1,6 +1,6 @@
 "use client";
 
-// 모든 화면 맨 위의 머리글: 서비스 이름, 지금 고른 역할과 이름, 역할 바꾸기 버튼
+// 모든 화면 맨 위의 머리글: 서비스 이름, 회사 소개 링크, 지금 고른 역할과 이름, 역할 바꾸기 버튼
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -24,6 +24,9 @@ export default function SiteHeader() {
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-4">
         <Link href={user ? ROLE_INFO[user.role].path : "/"} className="text-lg font-bold tracking-[0.15em] text-neon">
           R.M.D MARKET
+        </Link>
+        <Link href="/showcase" className="mr-auto text-sm text-slate-600 hover:text-slate-900">
+          회사 소개
         </Link>
         {user && (
           <div className="flex items-center gap-3 text-sm">

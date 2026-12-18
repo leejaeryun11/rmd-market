@@ -26,7 +26,7 @@ export default function ReviewCard({ motion }: { motion: ReviewMotion }) {
       {motion.videoUrl ? (
         <video src={motion.videoUrl} controls preload="metadata" className="aspect-video w-full rounded-lg bg-black" />
       ) : (
-        <div className="flex aspect-video items-center justify-center rounded-lg bg-white/5 text-sm text-slate-400">
+        <div className="flex aspect-video items-center justify-center rounded-lg bg-white/50 text-sm text-slate-600">
           원본 영상이 없어요 (올린 지 30일이 지나 지워졌을 수 있어요)
         </div>
       )}
@@ -34,8 +34,8 @@ export default function ReviewCard({ motion }: { motion: ReviewMotion }) {
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="text-lg font-semibold">{motion.name}</h2>
-          <p className="text-sm text-slate-300">{motion.description}</p>
-          <p className="text-xs text-slate-400">
+          <p className="text-sm text-slate-700">{motion.description}</p>
+          <p className="text-xs text-slate-600">
             올린 사람 {motion.providerName} · {formatDate(motion.createdAt)}
           </p>
         </div>
@@ -67,7 +67,7 @@ export default function ReviewCard({ motion }: { motion: ReviewMotion }) {
                 type="button"
                 disabled={pending}
                 onClick={() => setRejecting(false)}
-                className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10"
+                className="rounded-lg border border-black/10 px-4 py-2 text-sm hover:bg-white/70"
               >
                 취소
               </button>
@@ -87,16 +87,16 @@ export default function ReviewCard({ motion }: { motion: ReviewMotion }) {
               type="button"
               disabled={pending}
               onClick={() => setRejecting(true)}
-              className="rounded-lg border border-rose-400/40 px-4 py-2 text-sm font-medium text-rose-300 hover:bg-rose-500/10"
+              className="rounded-lg border border-rose-600/40 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-500/10"
             >
               반려
             </button>
           </div>
         )}
 
-        {pending && <p className="text-sm text-slate-400">처리 중…</p>}
+        {pending && <p className="text-sm text-slate-600">처리 중…</p>}
         {message && (
-          <p role="alert" className="text-sm text-rose-300">
+          <p role="alert" className="text-sm text-rose-700">
             {message}
           </p>
         )}

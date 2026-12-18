@@ -10,7 +10,7 @@ const MAX_CHARS = 500;
 const SUGGESTIONS = ["어떤 동작 데이터가 있어요?", "영상은 어떻게 찍어야 해요?", "구매하면 어떤 파일을 받아요?"];
 const GREETING: Message = {
   role: "assistant",
-  content: "안녕하세요! R.M.D Market AI 도우미예요. 촬영 기준, 판매 중인 동작, 이용 방법을 물어보세요.",
+  content: "안녕하세요! R.M.D Market AI 도우미 R.m이에요. 촬영 기준, 판매 중인 동작, 이용 방법을 물어보세요.",
 };
 
 export default function ChatWidget() {
@@ -52,22 +52,22 @@ export default function ChatWidget() {
     <div className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
       {open && (
         <section
-          aria-label="AI 도우미"
-          className="glass neon-top accent-cyan flex h-[30rem] max-h-[75vh] w-[22rem] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl bg-slate-950/80"
+          aria-label="AI 도우미 R.m"
+          className="glass neon-top accent-cyan flex h-[30rem] max-h-[75vh] w-[22rem] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl bg-slate-50/80"
         >
-          <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+          <header className="flex items-center justify-between border-b border-black/[0.07] px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-600 opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
               </span>
-              <span className="font-semibold">AI 도우미</span>
+              <span className="font-semibold">R.m</span>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="AI 도우미 닫기"
-              className="rounded-md px-2 text-slate-400 hover:bg-white/10 hover:text-slate-100"
+              aria-label="R.m 닫기"
+              className="rounded-md px-2 text-slate-600 hover:bg-white/70 hover:text-slate-900"
             >
               ✕
             </button>
@@ -80,13 +80,13 @@ export default function ChatWidget() {
                 className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm ${
                   m.role === "user"
                     ? "self-end bg-gradient-to-r from-cyan-500/80 to-violet-500/80 text-white"
-                    : "self-start bg-white/10 text-slate-100"
+                    : "self-start bg-white/70 text-slate-900"
                 }`}
               >
                 {m.content}
               </p>
             ))}
-            {pending && <p className="self-start rounded-2xl bg-white/10 px-3 py-2 text-sm text-slate-400">답을 만드는 중…</p>}
+            {pending && <p className="self-start rounded-2xl bg-white/70 px-3 py-2 text-sm text-slate-600">답을 만드는 중…</p>}
             {messages.length === 1 && !pending && (
               <div className="flex flex-wrap gap-2">
                 {SUGGESTIONS.map((s) => (
@@ -94,7 +94,7 @@ export default function ChatWidget() {
                     key={s}
                     type="button"
                     onClick={() => send(s)}
-                    className="rounded-full border border-cyan-400/40 px-3 py-1 text-xs text-cyan-200 hover:bg-cyan-400/10"
+                    className="rounded-full border border-cyan-600/40 px-3 py-1 text-xs text-cyan-800 hover:bg-cyan-600/10"
                   >
                     {s}
                   </button>
@@ -108,14 +108,14 @@ export default function ChatWidget() {
               e.preventDefault();
               send(input);
             }}
-            className="flex gap-2 border-t border-white/10 p-3"
+            className="flex gap-2 border-t border-black/[0.07] p-3"
           >
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               maxLength={MAX_CHARS}
               placeholder="궁금한 것을 물어보세요"
-              aria-label="AI 도우미에게 질문"
+              aria-label="R.m에게 질문"
               className="flex-1 rounded-lg input-glass px-3 py-2 text-sm outline-none"
             />
             <button
@@ -132,9 +132,9 @@ export default function ChatWidget() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "AI 도우미 닫기" : "AI 도우미 열기"}
+        aria-label={open ? "R.m 닫기" : "R.m 열기"}
         aria-expanded={open}
-        className="btn-neon flex h-14 w-14 items-center justify-center rounded-full text-white shadow-[0_0_24px_rgb(34_211_238/0.5)]"
+        className="btn-neon flex h-14 w-14 items-center justify-center rounded-full text-white"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7" aria-hidden>
           <path d="M4 5h16v11H9l-5 4z" />

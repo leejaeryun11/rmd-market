@@ -10,6 +10,7 @@ import type { JointData } from "@/lib/joints";
 import type { FormatMotion } from "@/lib/motion";
 import { buildMotionDataset } from "@/lib/motion-dataset";
 import { buildEpisode, checkQuality, STATE_NAMES, type QualityCheck } from "@/lib/robot-training";
+import { sceneKeyFor } from "@/lib/scenes";
 import { SITE_LABEL, SITES, type Site } from "@/lib/sites";
 import { approveSale, convertToRobotData, redoFormat } from "../actions";
 import RejectBox from "./reject-box";
@@ -109,11 +110,11 @@ export default function SaleCard({ motion, joints }: { motion: FormatMotion; joi
   return (
     <article className="glass grid gap-5 rounded-xl p-5 md:grid-cols-2">
       <div className="flex flex-col gap-3">
-        <SkeletonViewer joints={joints} />
+        <SkeletonViewer joints={joints} sceneKey={sceneKeyFor(motion.name, motion.description, site || null)} />
         <div className="flex flex-col gap-1">
           <h3 className="text-lg font-semibold">{motion.name}</h3>
-          <p className="text-sm text-slate-300">{motion.description}</p>
-          <p className="text-xs text-slate-400">
+          <p className="text-sm text-slate-700">{motion.description}</p>
+          <p className="text-xs text-slate-600">
             올린 사람 {motion.providerName} · {joints.frames.length}장면 · 초당 {joints.fps}장면
           </p>
         </div>
@@ -135,7 +136,7 @@ export default function SaleCard({ motion, joints }: { motion: FormatMotion; joi
         {(failedChecks || (ready && converted)) && (
           <ul className="grid gap-1 text-xs">
             {(failedChecks ?? converted?.quality.checks ?? []).map((c) => (
-              <li key={c.label} className={c.ok ? "text-emerald-300" : "text-rose-300"}>
+              <li key={c.label} className={c.ok ? "text-emerald-700" : "text-rose-700"}>
                 {c.ok ? "✓" : "✕"} {c.label} — {c.detail}
               </li>
             ))}
@@ -143,7 +144,7 @@ export default function SaleCard({ motion, joints }: { motion: FormatMotion; joi
         )}
 
         {ready && (
-          <div className="flex flex-col gap-3 border-t border-white/10 pt-4">
+          <div className="flex flex-col gap-3 border-t border-black/[0.07] pt-4">
             <p className="text-sm font-semibold">판매 승인</p>
             <fieldset className="flex flex-col gap-1 text-sm font-medium" disabled={pending}>
               <legend className="mb-1">현장</legend>
@@ -152,7 +153,7 @@ export default function SaleCard({ motion, joints }: { motion: FormatMotion; joi
                   <label
                     key={s}
                     className={`cursor-pointer rounded-full border px-3 py-1 text-xs ${
-                      site === s ? "border-cyan-300/60 bg-cyan-400/15 text-cyan-100" : "border-white/15 text-slate-300"
+                      site === s ? "border-cyan-700/60 bg-cyan-600/15 text-cyan-900" : "border-black/10 text-slate-700"
                     }`}
                   >
                     <input
@@ -201,18 +202,18 @@ export default function SaleCard({ motion, joints }: { motion: FormatMotion; joi
         )}
 
         {message && (
-          <p role="alert" className="text-sm text-rose-300">
+          <p role="alert" className="text-sm text-rose-700">
             {message}
           </p>
         )}
         {!running && (
-          <div className="mt-auto flex flex-col gap-3 border-t border-white/10 pt-3">
-            <p className="text-xs text-slate-400">결과가 이상하면 AI ①로 다시 추출하거나, 쓸 수 없는 영상이면 반려해요.</p>
+          <div className="mt-auto flex flex-col gap-3 border-t border-black/[0.07] pt-3">
+            <p className="text-xs text-slate-600">결과가 이상하면 AI ①로 다시 추출하거나, 쓸 수 없는 영상이면 반려해요.</p>
             <button
               type="button"
               disabled={pending}
               onClick={() => run(() => redoFormat(motion.id))}
-              className="self-start rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10"
+              className="self-start rounded-lg border border-black/10 px-4 py-2 text-sm hover:bg-white/70"
             >
               벡터 다시 추출
             </button>

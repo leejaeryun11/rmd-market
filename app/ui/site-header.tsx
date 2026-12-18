@@ -20,21 +20,21 @@ export default function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b border-white/10 bg-slate-950/40 backdrop-blur-xl">
+    <header className="sticky top-0 z-20 border-b border-black/[0.07] bg-slate-50/40 backdrop-blur-xl">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-4">
         <Link href={user ? ROLE_INFO[user.role].path : "/"} className="text-lg font-bold tracking-[0.15em] text-neon">
           R.M.D MARKET
         </Link>
         {user && (
           <div className="flex items-center gap-3 text-sm">
-            <span className="rounded-full border border-cyan-400/40 bg-cyan-400/10 px-3 py-1 font-medium text-cyan-200 shadow-[0_0_12px_rgb(34_211_238/0.35)]">
+            <span className="rounded-full border border-cyan-600/40 bg-cyan-600/10 px-3 py-1 font-medium text-cyan-800">
               {ROLE_INFO[user.role].label}
             </span>
             <span>{user.name}님</span>
             <button
               type="button"
               onClick={signOut}
-              className="rounded-lg border border-white/15 px-3 py-1 hover:bg-white/10"
+              className="rounded-lg border border-black/10 px-3 py-1 hover:bg-white/70"
             >
               {user.role === "provider" ? "나가기" : "로그아웃"}
             </button>
@@ -43,7 +43,7 @@ export default function SiteHeader() {
         {!user && (
           <Link
             href="/login"
-            className="rounded-lg border border-cyan-400/40 px-3 py-1 text-sm text-cyan-200 hover:bg-cyan-400/10"
+            className="rounded-lg border border-cyan-600/40 px-3 py-1 text-sm text-cyan-800 hover:bg-cyan-600/10"
           >
             로그인
           </Link>

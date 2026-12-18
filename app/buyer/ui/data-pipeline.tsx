@@ -53,11 +53,11 @@ export default function DataPipeline({
 
   return (
     <div className="flex flex-col gap-10">
-      <section className="flex flex-col gap-4 border-t border-white/10 pt-8">
+      <section className="flex flex-col gap-4 border-t border-black/[0.07] pt-8">
         <div className="flex flex-col gap-1">
           <p className="eyebrow">data pipeline</p>
           <h2 className="text-xl font-bold sm:text-2xl">이 데이터가 로봇 학습에 사용되는 과정</h2>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-slate-600">
             사람의 행동 영상에서 AI 분석용 데이터와 로봇별 변환 데이터를 만드는 과정
           </p>
         </div>
@@ -66,22 +66,22 @@ export default function DataPipeline({
             <li key={step.title}>
               <details className="group glass rounded-xl">
                 <summary className="flex cursor-pointer list-none items-center gap-4 p-4 [&::-webkit-details-marker]:hidden">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-cyan-400/10 text-lg font-bold text-cyan-300">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-cyan-600/10 text-lg font-bold text-cyan-700">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="flex flex-1 flex-col gap-0.5">
-                    <span className="text-xs font-semibold tracking-widest text-cyan-300/80">
+                    <span className="text-xs font-semibold tracking-widest text-cyan-700/80">
                       STEP {String(i + 1).padStart(2, "0")}
                     </span>
                     <span className="font-semibold">{step.title}</span>
-                    <span className="text-sm text-slate-400">{step.body}</span>
+                    <span className="text-sm text-slate-600">{step.body}</span>
                   </span>
-                  <span aria-hidden className="text-xl text-cyan-300 transition-transform group-open:rotate-90">
+                  <span aria-hidden className="text-xl text-cyan-700 transition-transform group-open:rotate-90">
                     ›
                   </span>
                 </summary>
-                <p className="mx-4 mb-4 rounded-lg bg-white/5 px-4 py-3 text-sm text-slate-200">
-                  <span className="mr-2 font-semibold text-cyan-300">이 상품에서는</span>
+                <p className="mx-4 mb-4 rounded-lg bg-white/50 px-4 py-3 text-sm text-slate-800">
+                  <span className="mr-2 font-semibold text-cyan-700">이 상품에서는</span>
                   {step.here}
                 </p>
               </details>
@@ -90,11 +90,11 @@ export default function DataPipeline({
         </ol>
       </section>
 
-      <section className="flex flex-col gap-4 border-t border-white/10 pt-8">
+      <section className="flex flex-col gap-4 border-t border-black/[0.07] pt-8">
         <div className="flex flex-col gap-1">
           <p className="eyebrow">dataset</p>
           <h2 className="text-xl font-bold sm:text-2xl">제공 데이터 구성</h2>
-          <p className="text-sm text-slate-400">신체의 움직임을 아래 8가지 데이터로 바꿔 담았어요.</p>
+          <p className="text-sm text-slate-600">신체의 움직임을 아래 8가지 데이터로 바꿔 담았어요.</p>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2">
           {items.map((item) => (
@@ -107,24 +107,24 @@ export default function DataPipeline({
                   <span
                     aria-hidden
                     className={`flex h-5 w-5 items-center justify-center rounded-full border text-xs ${
-                      item.included ? "border-cyan-300 text-cyan-300" : "border-slate-500 text-slate-500"
+                      item.included ? "border-cyan-700 text-cyan-700" : "border-slate-500 text-slate-500"
                     }`}
                   >
                     {item.included ? "✓" : "–"}
                   </span>
                   <span className="font-semibold">{item.title}</span>
-                  <span className="text-xs text-slate-400">{item.key}</span>
+                  <span className="text-xs text-slate-600">{item.key}</span>
                 </span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs ${
-                    item.included ? "bg-cyan-400/10 text-cyan-200" : "bg-white/5 text-slate-400"
+                    item.included ? "bg-cyan-600/10 text-cyan-800" : "bg-white/50 text-slate-600"
                   }`}
                 >
                   {item.included ? "포함" : "미포함"}
                 </span>
               </div>
-              <p className="text-sm text-slate-300">{item.meaning}</p>
-              <p className="text-sm text-cyan-100/90">{item.detail}</p>
+              <p className="text-sm text-slate-700">{item.meaning}</p>
+              <p className="text-sm text-cyan-900/90">{item.detail}</p>
             </li>
           ))}
         </ul>

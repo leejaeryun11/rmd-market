@@ -15,18 +15,18 @@ export default function FormatPage() {
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-10">
       <RoleGate role="admin">
         <section className="flex flex-col gap-2">
-          <Link href="/admin" className="text-sm text-slate-400 hover:underline">
+          <Link href="/admin" className="text-sm text-slate-600 hover:underline">
             ← 운영자 화면
           </Link>
           <p className="eyebrow">AI 정형화 센터</p>
           <h1 className="text-2xl font-bold text-neon sm:text-3xl">버튼 한 번으로 영상을 로봇 학습 데이터로</h1>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-slate-700">
             AI ①이 영상 속 사람의 관절 벡터를 뽑고, AI ②가 그 벡터를 로봇이 배울 수 있는 데이터로 바꿔요. 결과를 3D로
             확인하고 현장·가격을 넣어 승인해야 판매 목록에 올라가요.
           </p>
         </section>
 
-        <Suspense fallback={<p className="text-slate-400">목록을 불러오는 중…</p>}>
+        <Suspense fallback={<p className="text-slate-600">목록을 불러오는 중…</p>}>
           <Queue />
         </Suspense>
       </RoleGate>
@@ -96,30 +96,30 @@ function PlatformPanel(props: {
     <div className={`glass neon-top ${props.accent} flex flex-col gap-3 rounded-2xl p-5`}>
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 font-semibold">
-          <span className="rounded-md bg-white/10 px-2 py-0.5 text-xs">{props.tag}</span>
+          <span className="rounded-md bg-white/70 px-2 py-0.5 text-xs">{props.tag}</span>
           {props.title}
         </p>
-        <span className="flex items-center gap-2 text-xs text-slate-300">
+        <span className="flex items-center gap-2 text-xs text-slate-700">
           <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-300" />
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-700 opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-700" />
           </span>
           원터치 · {props.waitingLabel} {props.waiting}
         </span>
       </div>
-      <ol className="flex flex-wrap items-center gap-1 text-xs text-slate-200">
+      <ol className="flex flex-wrap items-center gap-1 text-xs text-slate-800">
         {props.flow.map((f, i) => (
           <li key={f} className="flex items-center gap-1">
             {i > 0 && <span className="text-slate-500">→</span>}
-            <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5">{f}</span>
+            <span className="rounded-full border border-black/[0.07] bg-white/50 px-2 py-0.5">{f}</span>
           </li>
         ))}
       </ol>
-      <p className="text-xs text-slate-400">결과: {props.output}</p>
+      <p className="text-xs text-slate-600">결과: {props.output}</p>
     </div>
   );
 }
 
 function Empty({ text }: { text: string }) {
-  return <p className="rounded-xl border border-dashed border-white/15 p-6 text-slate-400">{text}</p>;
+  return <p className="rounded-xl border border-dashed border-black/10 p-6 text-slate-600">{text}</p>;
 }

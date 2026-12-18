@@ -7,7 +7,7 @@ export default function SalesTable({ summary, showProvider }: { summary: SalesSu
   return (
     <div className="glass overflow-x-auto rounded-xl">
       <table className="w-full text-sm">
-        <thead className="bg-white/5 text-left text-slate-300">
+        <thead className="bg-white/50 text-left text-slate-700">
           <tr>
             <th className="px-4 py-3 font-medium">동작</th>
             {showProvider && <th className="px-4 py-3 font-medium">영상 제공자</th>}
@@ -19,7 +19,7 @@ export default function SalesTable({ summary, showProvider }: { summary: SalesSu
         </thead>
         <tbody>
           {summary.rows.map((r) => (
-            <tr key={r.motionId} className="border-t border-white/10">
+            <tr key={r.motionId} className="border-t border-black/[0.07]">
               <td className="px-4 py-3">{r.motionName}</td>
               {showProvider && <td className="px-4 py-3">{r.providerName}</td>}
               <td className="px-4 py-3 text-right">{r.count}건</td>
@@ -29,7 +29,7 @@ export default function SalesTable({ summary, showProvider }: { summary: SalesSu
             </tr>
           ))}
         </tbody>
-        <tfoot className="border-t-2 border-white/15 font-semibold">
+        <tfoot className="border-t-2 border-black/10 font-semibold">
           <tr>
             <td className="px-4 py-3" colSpan={showProvider ? 2 : 1}>
               합계

@@ -12,17 +12,17 @@ export default async function SearchResults({ query }: { query: string }) {
     <section className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="text-lg font-semibold">&ldquo;{query}&rdquo; 검색 결과</h2>
-        <Link href="/buyer" className="text-sm text-cyan-300 hover:underline">
+        <Link href="/buyer" className="text-sm text-cyan-700 hover:underline">
           전체 목록 보기
         </Link>
       </div>
 
       {!result.ok ? (
-        <p className="rounded-lg bg-rose-500/10 px-4 py-3 text-rose-300">
+        <p className="rounded-lg bg-rose-500/10 px-4 py-3 text-rose-700">
           {result.message}
         </p>
       ) : result.motions.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-lg bg-white/5 px-4 py-6 text-center text-slate-300">
+        <div className="flex flex-col items-center gap-3 rounded-lg bg-white/50 px-4 py-6 text-center text-slate-700">
           <p>찾는 동작이 없습니다</p>
           <Suggestions />
         </div>
@@ -52,7 +52,7 @@ async function Suggestions() {
           <Link
             key={name}
             href={`/buyer?q=${encodeURIComponent(name)}`}
-            className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-sm text-slate-100 hover:border-cyan-400/60 hover:text-cyan-200"
+            className="rounded-full border border-black/10 bg-white/50 px-3 py-1 text-sm text-slate-900 hover:border-cyan-600/60 hover:text-cyan-800"
           >
             {name}
           </Link>

@@ -1,58 +1,59 @@
 @import "tailwindcss";
 
-/* R.M.D Market 디자인: 어두운 남색 바탕 + 네온 색(청록·보라·초록·분홍) + 유리 느낌(글래스모피즘) 카드 */
+/* R.M.D Market 디자인: 밝은 바탕 + 유리 느낌(글래스모피즘) 카드 + 애플(아이폰·맥) 시스템 색감
+   클래스 이름(neon-top, btn-neon, text-neon 등)은 예전 그대로 두고 모양만 밝은 톤으로 바꿨다 */
 
 :root {
-  --background: #060a18;
-  --foreground: #e6ecff;
-  --neon-cyan: #22d3ee;
-  --neon-violet: #a855f7;
-  --neon-green: #34d399;
-  --neon-pink: #f472b6;
-  --neon-blue: #60a5fa;
-  color-scheme: dark;
+  --background: #f3f5fa;
+  --foreground: #1d1d1f;
+  /* 애플 시스템 색 (밝은 모드) */
+  --neon-cyan: #0a84ff; /* 파랑 */
+  --neon-violet: #5e5ce6; /* 남보라 */
+  --neon-green: #30b158; /* 초록 */
+  --neon-pink: #ff375f; /* 분홍 */
+  --neon-blue: #32ade6; /* 하늘 */
+  color-scheme: light;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", system-ui, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-geist-sans), "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
-/* 바탕: 남색 위에 은은한 네온 빛 번짐과 가는 격자 */
+/* 바탕: 밝은 회백색 위에 은은한 파스텔 빛 번짐 (맥 배경 화면 느낌) */
 body {
   color: var(--foreground);
   font-family: var(--font-sans);
   background-color: var(--background);
   background-image:
-    radial-gradient(60rem 40rem at 5% -10%, rgb(34 211 238 / 0.24), transparent 60%),
-    radial-gradient(50rem 36rem at 100% 5%, rgb(168 85 247 / 0.24), transparent 60%),
-    radial-gradient(40rem 30rem at 85% 95%, rgb(244 114 182 / 0.12), transparent 60%),
-    radial-gradient(48rem 34rem at 15% 105%, rgb(52 211 153 / 0.14), transparent 60%),
-    linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
-  background-size: auto, auto, auto, auto, 48px 48px, 48px 48px;
+    radial-gradient(60rem 40rem at 0% -10%, rgb(10 132 255 / 0.16), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 0%, rgb(94 92 230 / 0.14), transparent 60%),
+    radial-gradient(44rem 32rem at 90% 100%, rgb(255 55 95 / 0.08), transparent 60%),
+    radial-gradient(48rem 34rem at 10% 105%, rgb(48 177 88 / 0.1), transparent 60%);
   background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgb(34 211 238 / 0.35);
+  background: rgb(10 132 255 / 0.2);
 }
 
 @layer components {
-  /* 유리 카드: 반투명 바탕 + 뒤를 흐리게 + 얇은 빛 테두리 */
+  /* 유리 카드: 하얀 반투명 바탕 + 뒤를 흐리게 + 얇은 흰 테두리 + 부드러운 그림자 */
   .glass {
-    background: linear-gradient(145deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.02));
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    border: 1px solid rgb(255 255 255 / 0.1);
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.52));
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgb(255 255 255 / 0.85);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.08),
-      0 10px 40px rgb(2 6 23 / 0.45);
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 1px 2px rgb(15 23 42 / 0.04),
+      0 12px 32px rgb(15 23 42 / 0.08);
   }
 
-  /* 카드 위쪽의 네온 줄과 은은한 빛. 색은 accent-* 로 고른다 */
+  /* 카드 위쪽의 얇은 색 줄과 은은한 빛. 색은 accent-* 로 고른다 */
   .neon-top {
     position: relative;
     overflow: hidden;
@@ -63,14 +64,14 @@ body {
     inset: 0 0 auto 0;
     height: 2px;
     background: linear-gradient(90deg, transparent, var(--accent, var(--neon-cyan)), transparent);
-    box-shadow: 0 0 18px var(--accent, var(--neon-cyan));
+    opacity: 0.7;
   }
   .neon-top::after {
     content: "";
     position: absolute;
     inset: -40% 20% auto 20%;
     height: 60%;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, var(--neon-cyan)) 22%, transparent), transparent);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, var(--neon-cyan)) 10%, transparent), transparent);
     pointer-events: none;
   }
   .neon-hover {
@@ -78,11 +79,10 @@ body {
   }
   .neon-hover:hover {
     transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--accent, var(--neon-cyan)) 55%, transparent);
+    border-color: color-mix(in srgb, var(--accent, var(--neon-cyan)) 35%, white);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.1),
-      0 0 0 1px color-mix(in srgb, var(--accent, var(--neon-cyan)) 25%, transparent),
-      0 12px 40px color-mix(in srgb, var(--accent, var(--neon-cyan)) 22%, transparent);
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 16px 40px color-mix(in srgb, var(--accent, var(--neon-cyan)) 16%, transparent);
   }
 
   .accent-cyan {
@@ -101,47 +101,50 @@ body {
     --accent: var(--neon-blue);
   }
 
-  /* 참고 화면의 "SYSTEM OVERVIEW" 같은 작은 대문자 머리말 */
+  /* 작은 대문자 머리말 */
   .eyebrow {
     font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
+    font-weight: 600;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--accent, var(--neon-cyan));
-    text-shadow: 0 0 12px color-mix(in srgb, var(--accent, var(--neon-cyan)) 55%, transparent);
   }
 
-  /* 큰 제목의 네온 그라데이션 글자 */
+  /* 큰 제목: 진한 글자 + 파랑→보라 그라데이션 (애플 소개 화면 느낌) */
   .text-neon {
-    background: linear-gradient(90deg, #e0f7ff, var(--neon-cyan) 45%, var(--neon-violet));
+    background: linear-gradient(90deg, #1d1d1f 0%, #0a84ff 55%, #5e5ce6 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    letter-spacing: -0.01em;
   }
 
-  /* 주요 버튼: 청록→보라 그라데이션과 빛 */
+  /* 주요 버튼: 애플 파랑 그라데이션 */
   .btn-neon {
-    background: linear-gradient(90deg, #06b6d4, #8b5cf6);
+    background: linear-gradient(180deg, #2b95ff, #0a7cf0);
     color: #fff;
-    box-shadow: 0 0 20px rgb(34 211 238 / 0.35);
-    transition: filter 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 1px 2px rgb(10 132 255 / 0.25), 0 6px 16px rgb(10 132 255 / 0.25);
+    transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
   }
   .btn-neon:hover:not(:disabled) {
-    filter: brightness(1.12);
-    box-shadow: 0 0 28px rgb(168 85 247 / 0.45);
+    filter: brightness(1.06);
+    box-shadow: 0 1px 2px rgb(10 132 255 / 0.3), 0 10px 24px rgb(10 132 255 / 0.3);
+  }
+  .btn-neon:active:not(:disabled) {
+    transform: scale(0.98);
   }
 
-  /* 입력칸: 어두운 유리 + 초점일 때 청록 빛 */
+  /* 입력칸: 하얀 유리 + 초점일 때 파란 테두리 */
   .input-glass {
-    background: rgb(2 6 23 / 0.45);
-    border: 1px solid rgb(255 255 255 / 0.14);
-    color: #f1f5ff;
+    background: rgb(255 255 255 / 0.75);
+    border: 1px solid rgb(15 23 42 / 0.1);
+    color: #1d1d1f;
   }
   .input-glass::placeholder {
-    color: rgb(148 163 184 / 0.7);
+    color: rgb(100 116 139 / 0.75);
   }
   .input-glass:focus {
     border-color: var(--neon-cyan);
-    box-shadow: 0 0 0 3px rgb(34 211 238 / 0.18);
+    box-shadow: 0 0 0 4px rgb(10 132 255 / 0.15);
   }
 }

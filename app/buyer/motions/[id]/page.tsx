@@ -10,6 +10,7 @@ import DataPipeline from "@/app/buyer/ui/data-pipeline";
 import { getBuyerMotionDetail } from "@/lib/server/motions";
 import { formatWon } from "@/lib/format";
 import { SITE_DESCRIPTION, SITE_LABEL } from "@/lib/sites";
+import { sceneKeyFor } from "@/lib/scenes";
 
 async function MotionDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,35 +21,35 @@ async function MotionDetail({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="flex flex-col gap-10">
       <div className="grid gap-8 md:grid-cols-2">
-        <SkeletonViewer joints={motion.joints} />
+        <SkeletonViewer joints={motion.joints} sceneKey={sceneKeyFor(motion.name, motion.description, motion.site)} />
         <div className="flex flex-col gap-4">
           {motion.site && (
             <Link
               href={`/buyer?site=${motion.site}`}
-              className="self-start rounded-full border border-cyan-300/40 bg-cyan-400/10 px-3 py-0.5 text-xs text-cyan-100 hover:bg-cyan-400/20"
+              className="self-start rounded-full border border-cyan-700/40 bg-cyan-600/10 px-3 py-0.5 text-xs text-cyan-900 hover:bg-cyan-600/20"
             >
               {SITE_LABEL[motion.site]} 현장 · {SITE_DESCRIPTION[motion.site]}
             </Link>
           )}
           <h1 className="text-2xl font-bold text-neon sm:text-3xl">{motion.name}</h1>
-          <p className="text-slate-200">{motion.description}</p>
+          <p className="text-slate-800">{motion.description}</p>
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-slate-400">지원 로봇</span>
+            <span className="text-sm font-medium text-slate-600">지원 로봇</span>
             <span className="flex flex-wrap gap-1">
               {motion.supportedRobots.map((robot) => (
-                <span key={robot} className="rounded-full bg-white/5 px-2 py-0.5 text-sm">
+                <span key={robot} className="rounded-full bg-white/50 px-2 py-0.5 text-sm">
                   {robot}
                 </span>
               ))}
             </span>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-slate-400">미리보기 정보</span>
+            <span className="text-sm font-medium text-slate-600">미리보기 정보</span>
             <span className="text-sm">
-              {motion.joints.frames.length}장면 · 초당 {motion.joints.fps}장면 · 관절 33개 (가상 형상)
+              {motion.joints.frames.length}장면 · 초당 {motion.joints.fps}장면 · 관절 80개 (가상 형상, 33개 측정 + 47개 계산)
             </span>
           </div>
-          <p className="text-2xl font-bold text-cyan-300">{formatWon(motion.price)}</p>
+          <p className="text-2xl font-bold text-cyan-700">{formatWon(motion.price)}</p>
           <BuyButton motionId={motion.id} motionName={motion.name} />
         </div>
       </div>
@@ -61,10 +62,10 @@ export default function MotionDetailPage({ params }: PageProps<"/buyer/motions/[
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-6 py-10">
       <RoleGate role="buyer">
-        <Link href="/buyer" className="text-sm text-cyan-300 hover:underline">
+        <Link href="/buyer" className="text-sm text-cyan-700 hover:underline">
           ← 목록으로
         </Link>
-        <Suspense fallback={<p className="text-slate-400">동작 정보를 불러오는 중…</p>}>
+        <Suspense fallback={<p className="text-slate-600">동작 정보를 불러오는 중…</p>}>
           <MotionDetail params={params} />
         </Suspense>
       </RoleGate>

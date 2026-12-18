@@ -19,7 +19,7 @@ export default function RoleGate({ role, children }: { role: Role; children: Rea
   }, [user, router]);
 
   if (!ready) {
-    return <p className="text-slate-400">불러오는 중…</p>;
+    return <p className="text-slate-600">불러오는 중…</p>;
   }
 
   if (!user || user.role !== role) {

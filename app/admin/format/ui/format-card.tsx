@@ -65,14 +65,14 @@ export default function FormatCard({ motion }: { motion: FormatMotion }) {
         {motion.videoUrl ? (
           <video src={motion.videoUrl} controls preload="metadata" className="aspect-video w-full rounded-lg bg-black" />
         ) : (
-          <div className="flex aspect-video items-center justify-center rounded-lg bg-white/5 text-sm text-slate-400">
+          <div className="flex aspect-video items-center justify-center rounded-lg bg-white/50 text-sm text-slate-600">
             원본 영상이 없어요 (올린 지 30일이 지나 지워졌을 수 있어요)
           </div>
         )}
         <div className="flex flex-col gap-1">
           <h3 className="text-lg font-semibold">{motion.name}</h3>
-          <p className="text-sm text-slate-300">{motion.description}</p>
-          <p className="text-xs text-slate-400">
+          <p className="text-sm text-slate-700">{motion.description}</p>
+          <p className="text-xs text-slate-600">
             올린 사람 {motion.providerName} · {formatDate(motion.createdAt)}
           </p>
         </div>
@@ -89,12 +89,12 @@ export default function FormatCard({ motion }: { motion: FormatMotion }) {
         </button>
         <StageTracker stages={EXTRACT_STAGES} current={stage} state={state} ratio={ratio} notes={notes} />
         {error && (
-          <p role="alert" className="text-sm text-rose-300">
+          <p role="alert" className="text-sm text-rose-700">
             {error}
           </p>
         )}
         {!running && state !== "done" && (
-          <div className="mt-auto border-t border-white/10 pt-3">
+          <div className="mt-auto border-t border-black/[0.07] pt-3">
             <RejectBox
               motionId={motion.id}
               hint={

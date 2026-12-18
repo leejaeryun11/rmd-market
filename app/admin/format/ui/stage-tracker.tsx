@@ -28,12 +28,12 @@ export default function StageTracker({
             key={s.title}
             className={`flex gap-3 rounded-lg border px-3 py-2 transition-colors ${
               failed
-                ? "border-rose-400/40 bg-rose-500/10"
+                ? "border-rose-600/40 bg-rose-500/10"
                 : active
-                  ? "border-cyan-300/40 bg-cyan-400/10"
+                  ? "border-cyan-700/40 bg-cyan-600/10"
                   : done
-                    ? "border-emerald-400/25 bg-emerald-400/5"
-                    : "border-white/10 bg-white/[0.02] opacity-60"
+                    ? "border-emerald-600/25 bg-emerald-600/5"
+                    : "border-black/[0.07] bg-white/40 opacity-60"
             }`}
           >
             <span
@@ -41,10 +41,10 @@ export default function StageTracker({
                 failed
                   ? "bg-rose-500/80 text-white"
                   : done
-                    ? "bg-emerald-400/80 text-slate-950"
+                    ? "bg-emerald-600/80 text-slate-50"
                     : active
-                      ? "bg-cyan-300 text-slate-950"
-                      : "bg-white/10 text-slate-300"
+                      ? "bg-cyan-700 text-slate-50"
+                      : "bg-white/70 text-slate-700"
               }`}
             >
               {failed ? "!" : done ? "✓" : i + 1}
@@ -54,17 +54,17 @@ export default function StageTracker({
                 {s.title}
                 {active && !failed && (
                   <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-300 opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-300" />
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-700 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-700" />
                   </span>
                 )}
                 {active && !failed && ratio !== undefined && (
-                  <span className="text-xs text-cyan-200">{Math.round(ratio * 100)}%</span>
+                  <span className="text-xs text-cyan-800">{Math.round(ratio * 100)}%</span>
                 )}
               </span>
-              <span className="text-xs text-slate-400">{notes?.[i] ?? s.detail}</span>
+              <span className="text-xs text-slate-600">{notes?.[i] ?? s.detail}</span>
               {active && !failed && ratio !== undefined && (
-                <span className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <span className="h-1.5 w-full overflow-hidden rounded-full bg-white/70">
                   <span className="block h-full btn-neon" style={{ width: `${Math.round(ratio * 100)}%` }} />
                 </span>
               )}

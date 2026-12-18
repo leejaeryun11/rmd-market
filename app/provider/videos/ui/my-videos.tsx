@@ -10,11 +10,11 @@ import { STATUS_LABEL, type MotionStatus, type ProviderMotion } from "@/lib/moti
 import { loadMyVideos } from "../actions";
 
 const STATUS_COLOR: Record<MotionStatus, string> = {
-  checked: "bg-white/5 text-slate-200",
-  approved: "bg-cyan-400/15 text-cyan-300",
-  formatted: "bg-cyan-400/15 text-cyan-300",
-  on_sale: "bg-emerald-400/15 text-emerald-300",
-  rejected: "bg-rose-500/15 text-rose-300",
+  checked: "bg-white/50 text-slate-800",
+  approved: "bg-cyan-600/15 text-cyan-700",
+  formatted: "bg-cyan-600/15 text-cyan-700",
+  on_sale: "bg-emerald-600/15 text-emerald-700",
+  rejected: "bg-rose-500/15 text-rose-700",
 };
 
 export default function MyVideos() {
@@ -33,12 +33,12 @@ export default function MyVideos() {
     };
   }, [name]);
 
-  if (!loaded || loaded.name !== name) return <p className="text-slate-400">내 영상을 불러오는 중…</p>;
-  if (loaded.videos === null) return <p className="text-rose-300">목록을 불러오지 못했어요. 잠시 후 다시 들어와 주세요.</p>;
+  if (!loaded || loaded.name !== name) return <p className="text-slate-600">내 영상을 불러오는 중…</p>;
+  if (loaded.videos === null) return <p className="text-rose-700">목록을 불러오지 못했어요. 잠시 후 다시 들어와 주세요.</p>;
   if (loaded.videos.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-white/15 p-6">
-        <p className="text-slate-300">아직 올린 영상이 없어요.</p>
+      <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-black/10 p-6">
+        <p className="text-slate-700">아직 올린 영상이 없어요.</p>
         <Link href="/provider/upload" className="rounded-lg btn-neon px-4 py-2 text-sm font-medium text-white">
           영상 올리기
         </Link>
@@ -56,9 +56,9 @@ export default function MyVideos() {
               {STATUS_LABEL[v.status]}
             </span>
           </div>
-          <span className="text-xs text-slate-400">올린 날짜 {formatDate(v.createdAt)}</span>
+          <span className="text-xs text-slate-600">올린 날짜 {formatDate(v.createdAt)}</span>
           {v.status === "rejected" && v.rejectReason && (
-            <p className="rounded-lg bg-rose-500/10 p-3 text-sm text-rose-200">
+            <p className="rounded-lg bg-rose-500/10 p-3 text-sm text-rose-800">
               반려 사유: {v.rejectReason}
             </p>
           )}

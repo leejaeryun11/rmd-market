@@ -9,11 +9,13 @@ import { useCurrentUser } from "@/lib/current-user";
 import RoleGate from "@/app/ui/role-gate";
 import MenuIconSvg, { type MenuIcon } from "@/app/ui/menu-icons";
 
-// 메뉴마다 돌려 가며 쓰는 네온 색 (아이콘 테두리·글자색)
+// 메뉴마다 돌려 가며 쓰는 색 (아이콘 테두리·글자색)
 const ACCENTS = [
-  { card: "accent-cyan", icon: "border-cyan-400/50 bg-cyan-400/10 text-cyan-300 shadow-[0_0_18px_rgb(34_211_238/0.35)]" },
-  { card: "accent-violet", icon: "border-violet-400/50 bg-violet-400/10 text-violet-300 shadow-[0_0_18px_rgb(167_139_250/0.35)]" },
-  { card: "accent-green", icon: "border-emerald-400/50 bg-emerald-400/10 text-emerald-300 shadow-[0_0_18px_rgb(52_211_153/0.35)]" },
+  { card: "accent-cyan", icon: "border-sky-500/30 bg-sky-500/10 text-sky-600 shadow-sm" },
+  { card: "accent-violet", icon: "border-indigo-500/30 bg-indigo-500/10 text-indigo-600 shadow-sm" },
+  { card: "accent-green", icon: "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 shadow-sm" },
+  { card: "accent-pink", icon: "border-rose-500/30 bg-rose-500/10 text-rose-600 shadow-sm" },
+  { card: "accent-blue", icon: "border-cyan-500/30 bg-cyan-500/10 text-cyan-600 shadow-sm" },
 ];
 
 export type HomeMenu = { title: string; description: string; href: string; icon: MenuIcon };
@@ -27,7 +29,7 @@ export default function RoleHome({ role, menus, aside }: { role: Role; menus: Ho
         <section className="flex flex-col gap-2">
           <p className="eyebrow">{ROLE_INFO[role].label} 화면</p>
           <h1 className="text-2xl font-bold text-neon sm:text-3xl">{user?.name}님, 안녕하세요</h1>
-          <p className="text-slate-300">{ROLE_INFO[role].description}</p>
+          <p className="text-slate-700">{ROLE_INFO[role].description}</p>
         </section>
 
         <div className="grid items-start gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -45,9 +47,9 @@ export default function RoleHome({ role, menus, aside }: { role: Role; menus: Ho
                   </span>
                   <span className="flex flex-1 flex-col gap-0.5">
                     <span className="font-semibold">{menu.title}</span>
-                    <span className="text-sm text-slate-400">{menu.description}</span>
+                    <span className="text-sm text-slate-600">{menu.description}</span>
                   </span>
-                  <span aria-hidden className="text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-slate-200">
+                  <span aria-hidden className="text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-slate-800">
                     →
                   </span>
                 </Link>

@@ -44,7 +44,7 @@ export default function RoleSelect() {
           maxLength={30}
           className="rounded-lg input-glass px-4 py-3 text-base outline-none"
         />
-        {error && <span className="text-sm text-rose-300">{error}</span>}
+        {error && <span className="text-sm text-rose-700">{error}</span>}
       </label>
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -53,12 +53,12 @@ export default function RoleSelect() {
             key={role}
             type="button"
             onClick={() => choose(role)}
-            className={`glass neon-top neon-hover ${ROLE_ACCENT[role]} flex flex-col gap-2 rounded-xl p-5 text-left text-slate-50`}
+            className={`glass neon-top neon-hover ${ROLE_ACCENT[role]} flex flex-col gap-2 rounded-xl p-5 text-left text-slate-950`}
           >
             <span className="eyebrow">{role}</span>
             <span className="text-lg font-semibold">{ROLE_INFO[role].label}</span>
-            <span className="text-sm text-slate-300">{ROLE_INFO[role].description}</span>
-            <span className="mt-1 text-xs text-slate-400">{role === "provider" ? "로그인 없이 이름만" : "아이디로 로그인 →"}</span>
+            <span className="text-sm text-slate-700">{ROLE_INFO[role].description}</span>
+            <span className="mt-1 text-xs text-slate-600">{role === "provider" ? "로그인 없이 이름만" : "아이디로 로그인 →"}</span>
           </button>
         ))}
       </div>

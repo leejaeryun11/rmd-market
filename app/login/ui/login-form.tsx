@@ -58,7 +58,7 @@ export default function LoginForm() {
         {pending ? "확인 중…" : "로그인"}
       </button>
       {message && (
-        <p role="alert" className="text-sm text-rose-300">
+        <p role="alert" className="text-sm text-rose-700">
           {message}
         </p>
       )}

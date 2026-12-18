@@ -9,7 +9,7 @@ export default function MyVideosPage() {
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-10">
       <RoleGate role="provider">
         <section className="flex flex-col gap-2">
-          <Link href="/provider" className="text-sm text-slate-400 hover:underline">
+          <Link href="/provider" className="text-sm text-slate-600 hover:underline">
             ← 영상 제공자 화면
           </Link>
           <p className="eyebrow">내 영상</p>

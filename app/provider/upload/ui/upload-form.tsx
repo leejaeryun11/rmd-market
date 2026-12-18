@@ -117,9 +117,9 @@ export default function UploadForm() {
 
   if (phase.kind === "done") {
     return (
-      <section className="flex flex-col items-start gap-3 rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-6">
-        <p className="text-lg font-bold text-emerald-300">통과 · 올리기 완료</p>
-        <p className="text-sm text-slate-200">
+      <section className="flex flex-col items-start gap-3 rounded-xl border border-emerald-600/40 bg-emerald-600/10 p-6">
+        <p className="text-lg font-bold text-emerald-700">통과 · 올리기 완료</p>
+        <p className="text-sm text-slate-800">
           &ldquo;{name}&rdquo; 영상이 촬영 기준 검사를 통과해 보관함에 올라갔어요. 운영자가 검수한 뒤 판매 등록해요.
         </p>
         <button
@@ -142,10 +142,10 @@ export default function UploadForm() {
           accept=".mp4,.mov,video/mp4,video/quicktime"
           disabled={busy}
           onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
-          className="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:text-slate-100 file:px-4 file:py-2 file:text-sm file:font-medium hover:file:bg-white/20"
+          className="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-white/70 file:text-slate-900 file:px-4 file:py-2 file:text-sm file:font-medium hover:file:bg-white/80"
         />
         {fileReasons.length > 0 && (
-          <ul className="flex flex-col gap-1 text-sm text-rose-300" role="alert">
+          <ul className="flex flex-col gap-1 text-sm text-rose-700" role="alert">
             {fileReasons.map((r) => (
               <li key={r}>• {r}</li>
             ))}
@@ -197,10 +197,10 @@ function ProgressBar({ label, progress }: { label: string; progress: number }) {
   const pct = Math.round(progress * 100);
   return (
     <div className="flex flex-col gap-2" aria-live="polite">
-      <span className="text-sm text-slate-300">
+      <span className="text-sm text-slate-700">
         {label} {pct}%
       </span>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+      <div className="h-2 w-full overflow-hidden rounded-full bg-white/70">
         <div className="h-full btn-neon transition-all" style={{ width: `${pct}%` }} />
       </div>
     </div>
@@ -220,25 +220,25 @@ function Status({ phase }: { phase: Phase }) {
       return <ProgressBar label="통과! 보관함에 올리는 중…" progress={phase.progress} />;
     case "failed":
       return (
-        <section role="alert" className="flex flex-col gap-2 rounded-xl border border-rose-400/40 bg-rose-500/10 p-5">
-          <p className="text-lg font-bold text-rose-300">통과 못 함</p>
-          <ul className="flex flex-col gap-1 text-sm text-rose-200">
+        <section role="alert" className="flex flex-col gap-2 rounded-xl border border-rose-600/40 bg-rose-500/10 p-5">
+          <p className="text-lg font-bold text-rose-700">통과 못 함</p>
+          <ul className="flex flex-col gap-1 text-sm text-rose-800">
             {phase.reasons.map((r) => (
               <li key={r}>• {r}</li>
             ))}
           </ul>
-          <p className="text-xs text-slate-400">기준에 맞게 다시 찍어 올려 주세요. 영상은 보관함에 올라가지 않았어요.</p>
+          <p className="text-xs text-slate-600">기준에 맞게 다시 찍어 올려 주세요. 영상은 보관함에 올라가지 않았어요.</p>
         </section>
       );
     case "retry":
       return (
-        <p role="alert" className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-5 font-medium text-amber-200">
+        <p role="alert" className="rounded-xl border border-amber-600/40 bg-amber-600/10 p-5 font-medium text-amber-800">
           AI 검사 도구를 불러오지 못했어요. {RETRY_MESSAGE}. 영상은 받지 않았어요.
         </p>
       );
     case "error":
       return (
-        <p role="alert" className="rounded-xl border border-rose-400/40 bg-rose-500/10 p-5 text-rose-300">
+        <p role="alert" className="rounded-xl border border-rose-600/40 bg-rose-500/10 p-5 text-rose-700">
           {phase.message}
         </p>
       );

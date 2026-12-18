@@ -2,9 +2,25 @@
 
 import type { ReactNode } from "react";
 
-export type MenuIcon = "upload" | "videos" | "revenue" | "review" | "format" | "sales";
+export type MenuIcon = "upload" | "videos" | "revenue" | "review" | "format" | "sales" | "products" | "archive";
 
 const PATHS: Record<MenuIcon, ReactNode> = {
+  // 판매 상품·패키지: 겹친 상자
+  products: (
+    <>
+      <path d="M3 8l9-5 9 5-9 5z" />
+      <path d="M3 8v8l9 5 9-5V8" />
+      <path d="M12 13v8" />
+    </>
+  ),
+  // 원본 보관함: 서랍 상자
+  archive: (
+    <>
+      <rect x="3" y="4" width="18" height="5" rx="1" />
+      <path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9" />
+      <path d="M10 13h4" />
+    </>
+  ),
   // 영상 올리기: 위쪽 화살표와 받침
   upload: (
     <>

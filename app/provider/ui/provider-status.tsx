@@ -30,10 +30,10 @@ export default function ProviderStatus() {
   }, [name]);
 
   if (!data || data.name !== name) {
-    return <p className="glass rounded-2xl p-5 text-sm text-slate-400">내 영상 처리 현황을 불러오는 중…</p>;
+    return <p className="glass rounded-2xl p-5 text-sm text-slate-600">내 영상 처리 현황을 불러오는 중…</p>;
   }
   if (!data.videos || !data.revenue) {
-    return <p className="glass rounded-2xl p-5 text-sm text-rose-300">현황을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>;
+    return <p className="glass rounded-2xl p-5 text-sm text-rose-700">현황을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</p>;
   }
 
   const count = (status: ProviderMotion["status"]) => data.videos!.filter((v) => v.status === status).length;

@@ -4,6 +4,8 @@ import { getBuyerMotionDetail } from "@/lib/server/motions";
 import { isBuyerRequest } from "@/lib/server/role";
 import { convertForRobot } from "@/lib/robot-training";
 import { SITE_LABEL } from "@/lib/sites";
+import { EXT_FORMAT, EXT_NAMES, extendFrame } from "@/lib/skeleton-ext";
+import { JOINT_NAMES } from "@/lib/joints";
 
 export async function GET(_req: Request, ctx: RouteContext<"/api/motions/[id]/download">) {
   // 구매자(고객사)로 로그인한 사람만 데이터 파일을 받을 수 있다
@@ -28,6 +30,13 @@ export async function GET(_req: Request, ctx: RouteContext<"/api/motions/[id]/do
     // 로봇 모방 학습용 에피소드: 장면마다 지금 자세(observation)와 다음 목표 자세(action), 정규화 통계
     episode: robot.episode,
     quality: robot.quality,
+    // 확장 뼈대 80개 관절: 33개 관절에서 척추·쇄골·손가락을 계산한 추정 관절 (카메라로 잰 값이 아님)
+    extendedSkeleton: {
+      format: EXT_FORMAT,
+      derived: true,
+      names: [...JOINT_NAMES, ...EXT_NAMES],
+      frames: motion.joints.frames.map((f) => extendFrame(f)),
+    },
   };
   const fileName = encodeURIComponent(`${motion.name}.json`);
   return new Response(JSON.stringify(file), {

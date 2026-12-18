@@ -5,6 +5,7 @@ import RoleGate from "@/app/ui/role-gate";
 import { normalizeQuery } from "@/lib/search";
 import { isSite } from "@/lib/sites";
 import MotionList from "./ui/motion-list";
+import PackageList from "./ui/package-list";
 import SearchBox from "./ui/search-box";
 import SearchResults from "./ui/search-results";
 
@@ -17,7 +18,7 @@ export default function BuyerPage({ searchParams }: PageProps<"/buyer">) {
           <h1 className="text-2xl font-bold text-neon sm:text-3xl">로봇에 가르칠 동작을 찾아보세요</h1>
         </section>
 
-        <Suspense fallback={<p className="text-slate-400">불러오는 중…</p>}>
+        <Suspense fallback={<p className="text-slate-600">불러오는 중…</p>}>
           <BuyerBody searchParams={searchParams} />
         </Suspense>
       </RoleGate>
@@ -36,13 +37,16 @@ async function BuyerBody({ searchParams }: { searchParams: PageProps<"/buyer">["
       {/* key: 추천 검색어·전체 목록 링크로 주소만 바뀌어도 검색창 글자를 새 검색어로 맞춘다 */}
       <SearchBox key={`검색창:${query ?? ""}`} defaultQuery={query ?? ""} />
       {query ? (
-        <Suspense key={query} fallback={<p className="text-slate-400">&ldquo;{query}&rdquo; 검색 중…</p>}>
+        <Suspense key={query} fallback={<p className="text-slate-600">&ldquo;{query}&rdquo; 검색 중…</p>}>
           <SearchResults query={query} />
         </Suspense>
       ) : (
         <section className="flex flex-col gap-4">
+          <Suspense fallback={null}>
+            <PackageList />
+          </Suspense>
           <h2 className="text-lg font-semibold">현장별 동작 데이터</h2>
-          <Suspense fallback={<p className="text-slate-400">동작 목록을 불러오는 중…</p>}>
+          <Suspense fallback={<p className="text-slate-600">동작 목록을 불러오는 중…</p>}>
             <MotionList site={site} />
           </Suspense>
         </section>

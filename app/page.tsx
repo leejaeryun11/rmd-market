@@ -14,7 +14,7 @@ export default function Home() {
           <br />
           이제 직접 촬영하지 말고 사서 쓰세요
         </h1>
-        <p className="max-w-2xl text-slate-300">
+        <p className="max-w-2xl text-slate-700">
           누구나 촬영 기준에 맞춰 동작 영상을 올리면 R.M.D Market이 로봇 학습용
           표준 데이터로 정형화합니다. 로봇 회사는 필요한 동작 데이터를 사서 바로
           학습에 쓰고, 판매 수익은 영상을 올린 분과 나눕니다.

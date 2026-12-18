@@ -1,4 +1,4 @@
-// 실습용 샘플 동작을 만드는 도구 (PLAN 작업 2). 현장별(가정·공장·병원·공통 동작)로 나눠 37개를 만든다
+// 실습용 샘플 동작을 만드는 도구 (PLAN 작업 2). 현장별(가정·공장·병원·공통 동작)로 나눠 38개를 만든다
 // 실제 촬영 데이터가 아니라, 간단한 관절 각도 계산으로 만든 가상 데이터다 (PRD 7번: 공개 등급).
 
 import { JOINT_FORMAT, type JointData, type Vec3 } from "./joints";
@@ -130,10 +130,30 @@ export function poseToJoints(p: Pose): Vec3[] {
 const wave01 = (t: number) => (1 - Math.cos(2 * Math.PI * t)) / 2;
 const sin2pi = (t: number) => Math.sin(2 * Math.PI * t);
 
+// 사람다운 작은 움직임을 더한다: 팔꿈치·무릎을 살짝 굽히고, 팔을 몸에서 조금 띄우고, 숨쉬듯 상체가 미세하게 흔들린다.
+// 관절을 완전히 펴고 굳은 자세는 로봇·마네킹처럼 부자연스럽게 보이기 때문이다
+function naturalize(p: Pose, t: number): Pose {
+  const breathe = Math.sin(2 * Math.PI * t);
+  const sway = Math.sin(2 * Math.PI * t + 1);
+  return {
+    ...p,
+    lElbow: (p.lElbow ?? 0) + 0.15,
+    rElbow: (p.rElbow ?? 0) + 0.15,
+    lArmRoll: (p.lArmRoll ?? 0) + 0.07,
+    rArmRoll: (p.rArmRoll ?? 0) + 0.07,
+    lKnee: (p.lKnee ?? 0) + 0.05,
+    rKnee: (p.rKnee ?? 0) + 0.05,
+    lHip: (p.lHip ?? 0) + 0.02,
+    rHip: (p.rHip ?? 0) + 0.02,
+    torsoPitch: (p.torsoPitch ?? 0) + 0.02 + 0.012 * breathe,
+    torsoYaw: (p.torsoYaw ?? 0) + 0.025 * sway,
+  };
+}
+
 // t(0~1)마다 자세를 정하는 함수로 동작 데이터를 만든다
 function makeMotion(seconds: number, poseAt: (t: number) => Pose, fps = 30): JointData {
   const count = Math.round(seconds * fps);
-  const frames = Array.from({ length: count }, (_, i) => poseToJoints(poseAt(i / count)));
+  const frames = Array.from({ length: count }, (_, i) => poseToJoints(naturalize(poseAt(i / count), i / count)));
   return { format: JOINT_FORMAT, fps, frames };
 }
 
@@ -327,15 +347,27 @@ export function buildSampleMotions(): SampleMotion[] {
       }),
     },
     {
-      name: "바닥 걸레질",
+      name: "물걸레질",
       site: "home",
-      description: "무릎을 굽히고 허리를 숙여 두 손으로 바닥을 앞뒤로 닦는 동작 (mop the floor)",
+      description: "두 손으로 밀대 물걸레 자루를 잡고 앞뒤로 밀며 거실 바닥을 닦는 동작 (mop the floor)",
       supportedRobots: ROBOTS.home,
       price: 70000,
       providerName: "한도윤",
       joints: makeMotion(4, (t) => {
         const s = sin2pi(t * 2);
-        return { lHip: 0.5, rHip: 0.5, lKnee: 0.7, rKnee: 0.7, torsoPitch: 0.9, lArmPitch: 1.2 + 0.4 * s, rArmPitch: 1.2 + 0.4 * s, lElbow: 0.4 - 0.3 * s, rElbow: 0.4 - 0.3 * s };
+        return { ...walkLegs(s, 0.12), torsoPitch: 0.3 + 0.08 * s, lArmPitch: 0.75 + 0.35 * s, rArmPitch: 0.55 + 0.35 * s, lElbow: 0.7 - 0.25 * s, rElbow: 0.9 - 0.25 * s, lArmRoll: -0.1, rArmRoll: -0.15 };
+      }),
+    },
+    {
+      name: "설거지하기",
+      site: "home",
+      description: "싱크대 앞에서 왼손으로 접시를 들고 오른손 수세미로 문질러 닦는 동작 (wash dishes)",
+      supportedRobots: ROBOTS.home,
+      price: 90000,
+      providerName: "김민지",
+      joints: makeMotion(4, (t) => {
+        const s = sin2pi(t * 4);
+        return { torsoPitch: 0.22, lArmPitch: 0.75, lElbow: 1.15, lArmRoll: -0.1, rArmPitch: 0.85 + 0.12 * s, rElbow: 1.05 - 0.15 * s, rArmRoll: -0.2 + 0.18 * Math.cos(4 * Math.PI * t) };
       }),
     },
     {
@@ -626,7 +658,8 @@ export const SAMPLE_SALES: Record<string, number> = {
   "제자리 점프": 1,
   "식탁 닦기": 2,
   "빨래 개기": 3,
-  "바닥 걸레질": 1,
+  "물걸레질": 1,
+  "설거지하기": 3,
   "나사 조이기": 4,
   "컨베이어 물건 옮기기": 3,
   "카트 밀기": 1,

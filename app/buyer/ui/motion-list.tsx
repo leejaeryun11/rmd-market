@@ -8,7 +8,7 @@ import MotionCard from "./motion-card";
 export default async function MotionList({ site }: { site: Site | null }) {
   const all = await getBuyerMotions();
   if (all.length === 0) {
-    return <p className="text-slate-400">아직 판매 중인 동작이 없어요.</p>;
+    return <p className="text-slate-600">아직 판매 중인 동작이 없어요.</p>;
   }
   const count = (s: Site) => all.filter((m) => m.site === s).length;
   const motions = site ? all.filter((m) => m.site === site) : all;
@@ -21,9 +21,9 @@ export default async function MotionList({ site }: { site: Site | null }) {
           <SiteTab key={s} href={`/buyer?site=${s}`} active={site === s} label={SITE_LABEL[s]} count={count(s)} />
         ))}
       </nav>
-      {site && <p className="text-sm text-slate-400">{SITE_LABEL[site]}: {SITE_DESCRIPTION[site]}</p>}
+      {site && <p className="text-sm text-slate-600">{SITE_LABEL[site]}: {SITE_DESCRIPTION[site]}</p>}
       {motions.length === 0 ? (
-        <p className="text-slate-400">이 현장에는 아직 판매 중인 동작이 없어요.</p>
+        <p className="text-slate-600">이 현장에는 아직 판매 중인 동작이 없어요.</p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {motions.map((m) => (
@@ -42,8 +42,8 @@ function SiteTab({ href, active, label, count }: { href: string; active: boolean
       aria-current={active ? "page" : undefined}
       className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${
         active
-          ? "border-cyan-300/60 bg-cyan-400/15 text-cyan-100"
-          : "border-white/15 text-slate-300 hover:bg-white/10"
+          ? "border-cyan-700/60 bg-cyan-600/15 text-cyan-900"
+          : "border-black/10 text-slate-700 hover:bg-white/70"
       }`}
     >
       {label} <span className="text-xs opacity-70">{count}</span>

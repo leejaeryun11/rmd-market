@@ -22,11 +22,11 @@ export default function RejectBox({ motionId, hint }: { motionId: string; hint?:
   if (!open) {
     return (
       <div className="flex flex-col gap-1">
-        {hint && <p className="text-xs text-slate-400">{hint}</p>}
+        {hint && <p className="text-xs text-slate-600">{hint}</p>}
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="self-start rounded-lg border border-rose-400/40 px-4 py-2 text-sm font-medium text-rose-300 hover:bg-rose-500/10"
+          className="self-start rounded-lg border border-rose-600/40 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-500/10"
         >
           반려
         </button>
@@ -61,13 +61,13 @@ export default function RejectBox({ motionId, hint }: { motionId: string; hint?:
           type="button"
           disabled={pending}
           onClick={() => setOpen(false)}
-          className="rounded-lg border border-white/15 px-4 py-2 text-sm hover:bg-white/10"
+          className="rounded-lg border border-black/10 px-4 py-2 text-sm hover:bg-white/70"
         >
           취소
         </button>
       </div>
       {message && (
-        <p role="alert" className="text-sm text-rose-300">
+        <p role="alert" className="text-sm text-rose-700">
           {message}
         </p>
       )}
